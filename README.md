@@ -1,93 +1,252 @@
 # team158-app_fit3048
 
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.infotech.monash.edu/UGIE/ugie-2026/team158/team158-app_fit3048.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://git.infotech.monash.edu/UGIE/ugie-2026/team158/team158-app_fit3048/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+This repository contains Team 158's FIT3048 project.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+The application uses the MERN stack with TypeScript and Bootstrap:
+
+- MongoDB
+- Express
+- React
+- Node.js
+- TypeScript
+- Bootstrap
+
+The project is split into two main folders:
+
+```text
+team158-app_fit3048/
+├── client/     # React frontend
+├── server/     # Express/Node backend
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+The root `package.json` is used to start both the client and server together during development.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+### Requirements
+
+Make sure you have the following installed before setting up the project:
+
+- Git
+- Node.js
+- npm
+
+You can check that Node.js and npm are installed by running:
+
+```bash
+node -v
+npm -v
+```
+
+### 1. Clone the repository
+
+Clone the repository from GitLab:
+
+```bash
+git clone https://git.infotech.monash.edu/UGIE/ugie-2026/team158/team158-app_fit3048.git
+```
+
+Then enter the project folder:
+
+```bash
+cd team158-app_fit3048
+```
+
+If you have already cloned the repository, make sure you pull the latest changes before continuing:
+
+```bash
+git pull
+```
+
+### 2. Install root dependencies
+
+From the project root, run:
+
+```bash
+npm install
+```
+
+This installs the root development dependencies, including `concurrently`, which allows the client and server to be started together.
+
+### 3. Install client dependencies
+
+```bash
+cd client
+npm install
+```
+
+### 4. Install server dependencies
+
+From the `client` folder:
+
+```bash
+cd ../server
+npm install
+```
+
+Then return to the project root:
+
+```bash
+cd ..
+```
+
+### 5. Set up environment variables
+
+Environment files such as `.env` are not committed to Git because they may contain private credentials.
+
+Create the required `.env` file in the `server` folder:
+
+```text
+server/
+└── .env
+```
+
+Use the environment variable names provided by the team.
+
+For example:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+PORT=5000
+```
+
+Do not commit your `.env` file.
+
+If you are missing any required environment variable values, ask the team before running the backend.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Start the full application
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+From the project root, run:
+
+```bash
+npm run dev
+```
+
+This starts both parts of the application at the same time:
+
+```text
+client → npm run dev
+server → node server/server.js
+```
+
+You do not need to open separate terminals for the client and server.
+
+To stop both processes, press:
+
+```text
+Ctrl + C
+```
+
+### Run the client only
+
+```bash
+cd client
+npm run dev
+```
+
+### Run the server only
+
+From the project root:
+
+```bash
+node server/server.js
+```
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Before starting work, pull the latest changes:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+git pull
+```
+
+It is recommended to work on a separate branch rather than directly on the main branch.
+
+Create and switch to a new branch:
+
+```bash
+git checkout -b your-branch-name
+```
+
+Check which files you have changed:
+
+```bash
+git status
+```
+
+Stage your changes:
+
+```bash
+git add .
+```
+
+Commit your changes:
+
+```bash
+git commit -m "Describe your changes"
+```
+
+Push your branch to GitLab:
+
+```bash
+git push -u origin your-branch-name
+```
+
+Then create a Merge Request in GitLab so the changes can be reviewed before being merged.
+
+### Important Git notes
+
+Do not commit generated dependencies or private environment files.
+
+The following should remain ignored by Git:
+
+```text
+node_modules/
+.env
+dist/
+build/
+```
+
+The following should be committed when they change:
+
+```text
+package.json
+package-lock.json
+client/package.json
+client/package-lock.json
+server/package.json
+server/package-lock.json
+```
+
+`node_modules` folders are recreated by running `npm install`, so they should never be committed to the repository.
+
+## Support
+
+If you have problems setting up or running the project:
+
+1. Make sure you have pulled the latest branch.
+2. Run `npm install` in the root, `client`, and `server` folders.
+3. Check that your required `.env` file exists.
+4. Check `git status` for unexpected changes.
+5. Ask the team if you are missing environment variable values or project-specific configuration.
+
+## Roadmap
+
+The project will be developed iteratively throughout FIT3048.
+
+Planned functionality includes AI-assisted features such as meeting transcription, summarisation, email generation, and chatbot capabilities.
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
 
-## License
-For open source projects, say how it is licensed.
+Developed by Team 158 for FIT3048.
 
 ## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+Active development.
