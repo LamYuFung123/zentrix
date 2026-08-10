@@ -119,9 +119,9 @@ Do not commit your `.env` file.
 
 If you are missing any required environment variable values, ask the team before running the backend.
 
-## Usage
+## Starting the Application
 
-### Start the full application
+### Run the full application
 
 From the project root, run:
 
