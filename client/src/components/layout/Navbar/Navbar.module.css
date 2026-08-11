@@ -1,0 +1,173 @@
+.header {
+  position: relative;
+  z-index: var(--z-navbar);
+
+  width: 100%;
+
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 82px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+
+  color: var(--color-text);
+  text-decoration: none;
+
+  line-height: 1;
+}
+
+.logo:hover {
+  color: var(--color-text);
+}
+
+.logoPrimary {
+  color: var(--color-brand);
+
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+
+  letter-spacing: -0.03em;
+}
+
+.logoSecondary {
+  margin-top: 4px;
+
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.navLink {
+  position: relative;
+
+  padding: var(--space-2) 0;
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  text-decoration: none;
+
+  transition: color var(--transition-fast);
+}
+
+.navLink::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  width: 0;
+  height: 2px;
+
+  background-color: var(--color-brand);
+
+  content: "";
+
+  transition: width var(--transition-fast);
+}
+
+.navLink:hover {
+  color: var(--color-brand);
+}
+
+.navLink:hover::after {
+  width: 100%;
+}
+
+.bookingLink {
+  text-decoration: none;
+}
+
+.menuButton {
+  display: none;
+
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+
+  background: transparent;
+  border: 0;
+
+  cursor: pointer;
+}
+
+.menuButton span {
+  display: block;
+
+  width: 100%;
+  height: 2px;
+  margin: 5px 0;
+
+  background-color: var(--color-text);
+
+  transition: transform var(--transition-fast);
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    min-height: 72px;
+  }
+
+  .menuButton {
+    display: block;
+  }
+
+  .navigation {
+    position: absolute;
+    top: 100%;
+    left: 0;
+
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 100%;
+    padding: var(--space-5) var(--page-padding);
+
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .navigationOpen {
+    display: flex;
+  }
+
+  .navLink {
+    padding: var(--space-3) 0;
+    font-size: var(--font-size-base);
+  }
+
+  .navLink::after {
+    display: none;
+  }
+
+  .bookingLink {
+    margin-top: var(--space-2);
+  }
+
+  .bookingLink button {
+    width: 100%;
+  }
+}
