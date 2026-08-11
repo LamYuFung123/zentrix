@@ -1,7 +1,7 @@
 import { MongoClient, ServerApiVersion } from "mongodb";
 
-import dotenv from "dotenv"
-dotenv.config()
+import dotenv from "dotenv";
+dotenv.config({ path: "./server/.env" });
 
 const uri = process.env.MONGO_URI || "";
 const client = new MongoClient(uri, {
