@@ -93,7 +93,7 @@ function DateSelector({
                 onClick={previousMonth}
                 aria-label="Previous month"
                 >
-                    <
+                    &lt;
                 </button>
 
                 <button
@@ -101,7 +101,7 @@ function DateSelector({
                 onClick={nextMonth}
                 aria-label="Next month"
                 >
-                    >
+                    &gt;
                 </button>
             </div>
         </div>
