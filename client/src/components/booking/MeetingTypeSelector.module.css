@@ -7,7 +7,7 @@
 .fieldset legend {
   margin-bottom: var(--space-3);
 
-  color: #ffffff;
+  color: var(--color-text-inverse);
 
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -29,31 +29,48 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  background-color: #ffffff;
-  color: #0a2772;
+
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+
   border: 2px solid transparent;
   border-radius: var(--radius-md);
+
   text-align: left;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .options button:hover {
-  border-color: rgba(67, 176, 241, 0.65);
+  border-color: var(--color-brand-medium);
+}
+
+.options button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .options .selected {
-  border-color: #43b0f1;
+  border-color: var(--color-brand);
 }
 
 .icon {
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   border-radius: 50%;
-  background-color: #eef6ff;
-  color: #1456a0;
+
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-medium);
+
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
 }
@@ -69,12 +86,20 @@
 
 .options small {
   margin-top: 1px;
-  color: #718197;
-  font-size: 0.68rem;
+
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
 }
 
 @media (max-width: 500px) {
   .options {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .options button {
+    transition: none;
   }
 }

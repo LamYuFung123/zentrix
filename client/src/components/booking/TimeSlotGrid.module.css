@@ -1,6 +1,8 @@
 .heading {
   margin: 0 0 var(--space-3);
-  color: #0a2772;
+
+  color: var(--color-brand);
+
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
 }
@@ -8,29 +10,45 @@
 .times {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--space-2);
 }
 
 .times button {
-  min-height: 43px;
-  background-color: #ffffff;
-  color: #1456a0;
-  border: 1px solid #d4e0f0;
+  min-height: var(--input-height);
+
+  background-color: var(--color-surface);
+  color: var(--color-brand-medium);
+
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .times button:hover {
-  border-color: #43b0f1;
+  border-color: var(--color-brand);
+}
+
+.times button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .times .selected {
-  background-color: #43b0f1;
-  border-color: #43b0f1;
-  color: #ffffff;
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-text-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .times button {
+    transition: none;
+  }
 }
