@@ -1,0 +1,82 @@
+.calendar {
+  padding: var(--space-5);
+  background-color: #f7faff;
+  border: 1px solid #d4e0f0;
+  border-radius: var(--radius-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  color: #0a2772;
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.controls button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background-color: #ffffff;
+  color: #0a2772;
+  border: 1px solid #d4e0f0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+}
+
+.weekdays {
+  margin-bottom: 8px;
+}
+
+.weekdays span {
+  text-align: center;
+  color: #66768e;
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.days button,
+.otherMonth {
+  aspect-ratio: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: var(--font-size-xs);
+}
+
+.days button {
+  background-color: #ffffff;
+  color: #0a2772;
+  border: 1px solid #d4e0f0;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.days button:hover {
+  border-color: #43b0f1;
+}
+
+.days .selected {
+  background-color: #43b0f1;
+  border-color: #43b0f1;
+  color: #ffffff;
+}
+
+.otherMonth {
+  color: #a8b4c5;
+}

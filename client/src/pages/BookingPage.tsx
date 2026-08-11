@@ -1,28 +1,109 @@
-import PublicLayout from "../layouts/PublicLayout";
+import { useState } from "react";
+
+import BookingLayout from "../layouts/booking/BookingLayout";
+
+import DateSelector from "../components/booking/DateSelector";
+import TimeSlotGrid from "../components/booking/TimeSlotGrid";
+import MeetingTypeSelector from "../components/booking/MeetingTypeSelector";
+import type { MeetingType } from "../components/booking/MeetingTypeSelector";
+import BookingDetailsForm from "../components/booking/BookingDetailsForm";
+
 import styles from "./BookingPage.module.css";
 
+const availableTimes = [
+  "9:00 AM",
+  "10:00 AM",
+  "11:30 AM",
+  "1:00 PM",
+  "2:30 PM",
+  "4:00 PM",
+];
+
 function BookingPage() {
-  return (
-    <PublicLayout>
-      <section className={styles.page}>
-        <div className="container-app">
-          <div className={styles.header}>
-            <p className={styles.eyebrow}>BOOK AN APPOINTMENT</p>
+    const [meetingType, setMeetingType] =
+    useState<MeetingType>("zoom");
 
-            <h1>Let’s find a time that works for you.</h1>
+    const [selectedDate, setSelectedDate] =
+    useState<Date>(new Date());
 
-            <p className={styles.intro}>
-              Choose a convenient time for a Zoom meeting or phone call with
-              Shelly.
-            </p>
-          </div>
+    const [selectedTime, setSelectedTime] =
+    useState("10:00 AM");
 
-          <div className={styles.bookingCard}>
-            <p>Booking form goes here.</p>
-          </div>
-        </div>
-      </section>
-    </PublicLayout>
+    const formattedDate = selectedDate.toLocaleDateString(
+    "en-AU",
+    {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+    },
+    );
+
+    return (
+        <BookingLayout>
+            <section className={styles.page}>
+                <div className="container-app">
+                    <div className={styles.hero}>
+                        <h1>Book an appointment</h1>
+                        <p>Discover the best way to get your financial needs met.</p>
+                    </div>
+
+                    <div className={styles.bookingShell}>
+                        <section className={styles.schedulePanel}>
+                            <div className={styles.panelHeading}>
+                                <div>
+                                    <h2>Select a time</h2>
+                                </div>
+                            </div>
+
+                            <div className={styles.scheduleGrid}>
+                                <DateSelector
+                                value={selectedDate}
+                                onChange={setSelectedDate}
+                                />
+
+                                <TimeSlotGrid
+                                date={selectedDate}
+                                times={availableTimes}
+                                value={selectedTime}
+                                onChange={setSelectedTime}
+                                />
+                            </div>
+
+                            <div className={styles.timezone}>
+                                <span className={styles.timezoneIcon}>T</span>
+                                Melbourne time (AEST)
+                            </div>
+                        </section>
+
+                        <section className={styles.confirmPanel}>
+                            <div className={styles.confirmHeading}>
+                                <div>
+                                    <h2>Confirm booking</h2>
+                                    <p> {formattedDate} · {selectedTime} </p>
+                                </div>
+
+                                <span className={styles.confirmDuration}>
+                                    30 minute appointment
+                                </span>
+                            </div>
+
+                            <div className={styles.divider} />
+
+                            <MeetingTypeSelector
+                                value={meetingType}
+                                onChange={setMeetingType}
+                            />
+
+                            <BookingDetailsForm
+                                meetingType={meetingType}
+                                date={selectedDate}
+                                time={selectedTime}
+                            />
+                        </section>
+                    </div>
+                </div>
+            </section>
+        </BookingLayout>
   );
 }
 
