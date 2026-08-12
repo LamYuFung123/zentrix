@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import BookingLayout from "../layouts/booking/BookingLayout";
 
@@ -10,33 +10,69 @@ import BookingDetailsForm from "../components/booking/BookingDetailsForm";
 
 import styles from "./BookingPage.module.css";
 
-const availableTimes = [
-  "9:00 AM",
-  "10:00 AM",
-  "11:30 AM",
-  "1:00 PM",
-  "2:30 PM",
-  "4:00 PM",
-];
+function toApiDate(date: Date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
 
 function BookingPage() {
     const [meetingType, setMeetingType] =
-    useState<MeetingType>("zoom");
+        useState<MeetingType>("zoom");
 
     const [selectedDate, setSelectedDate] =
-    useState<Date>(new Date());
+        useState<Date>(new Date());
 
-    const [selectedTime, setSelectedTime] =
-    useState("10:00 AM");
+    const [availableTimes, setAvailableTimes] = useState<string[]>([]);
+
+    const [selectedTime, setSelectedTime] = useState("");
 
     const formattedDate = selectedDate.toLocaleDateString(
-    "en-AU",
-    {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-    },
+        "en-AU",
+        {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+        },
     );
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadAvailability() {
+            const response = await fetch(
+                `http://localhost:5050/api/bookings/availability?date=${toApiDate(selectedDate)}`,
+                { signal: controller.signal },
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load availability");
+            }
+
+            setAvailableTimes(data.slots);
+
+            setSelectedTime((current) =>
+                data.slots.includes(current)
+                    ? current
+                    : data.slots[0] || "",
+            );
+        }
+
+        loadAvailability().catch((error) => {
+            if (error.name !== "AbortError") {
+                console.error(error);
+                setAvailableTimes([]);
+                setSelectedTime("");
+            }
+        });
+
+        return () => controller.abort();
+    }, [selectedDate]);
 
     return (
         <BookingLayout>
@@ -57,15 +93,15 @@ function BookingPage() {
 
                             <div className={styles.scheduleGrid}>
                                 <DateSelector
-                                value={selectedDate}
-                                onChange={setSelectedDate}
+                                    value={selectedDate}
+                                    onChange={setSelectedDate}
                                 />
 
                                 <TimeSlotGrid
-                                date={selectedDate}
-                                times={availableTimes}
-                                value={selectedTime}
-                                onChange={setSelectedTime}
+                                    date={selectedDate}
+                                    times={availableTimes}
+                                    value={selectedTime}
+                                    onChange={setSelectedTime}
                                 />
                             </div>
 
@@ -104,7 +140,7 @@ function BookingPage() {
                 </div>
             </section>
         </BookingLayout>
-  );
+    );
 }
 
 export default BookingPage;

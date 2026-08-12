@@ -7,6 +7,14 @@ interface TimeSlotGridProps {
   onChange: (time: string) => void;
 }
 
+function formatTime(time: string) {
+  const [hour, minute] = time.split(":").map(Number);
+  const period = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+
+  return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
 function TimeSlotGrid({
   date,
   times,
@@ -31,7 +39,7 @@ function TimeSlotGrid({
 
             return (
                 <button
-                    key={time}
+                    key={formatTime(time)}
                     type="button"
                     className={
                     selected ? styles.selected : ""

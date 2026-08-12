@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useState, SubmitEvent } from "react";
 
 import Input from "../ui/Input/Input";
 import Button from "../ui/Button/Button";
@@ -14,6 +13,14 @@ interface BookingDetailsFormProps {
   time: string;
 }
 
+function toApiDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 function BookingDetailsForm({
   meetingType,
   date,
@@ -23,17 +30,54 @@ function BookingDetailsForm({
   const [contact, setContact] = useState("");
   const [note, setNote] = useState("");
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    console.log({
-      meetingType,
-      date,
-      time,
-      name,
-      contact,
-      note,
-    });
+    try {
+      const response = await fetch(
+        "http://localhost:5050/api/bookings",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            date: toApiDate(date),
+            time,
+            meetingType,
+            customer: {
+              name,
+              ...(meetingType === "zoom"
+                ? { email: contact }
+                : { phone: contact }),
+              note,
+            },
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const message =
+          data.details?.join("\n") ||
+          data.error ||
+          "Unable to create booking";
+
+        throw new Error(message);
+      }
+
+      console.log("Booking created:", data.booking);
+      alert("Your booking has been confirmed.");
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to create booking",
+      );
+    }
   }
 
   const isZoom = meetingType === "zoom";

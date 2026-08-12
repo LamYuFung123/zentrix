@@ -1,0 +1,244 @@
+import {
+    getBookingIndexes,
+    getBookingsCollection
+} from "../models/booking.js"
+
+const SLOT_DURATION_MINUTES = 30;
+const BUSINESS_DAY_START_MINUTES = 9 * 60; // 9:00 AM
+const BUSINESS_DAY_END_MINUTES = 17 * 60; // 5:00 PM
+const MELBOURNE_TIME_ZONE = "Australia/Melbourne";
+
+const DEFAULT_BROKER_ID = "default";
+
+function isValidBookingDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+    const date = new Date(`${value}T00:00:00Z`);
+
+    return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().startsWith(value)
+    );
+}
+
+function minutesToTime(minutes) {
+    const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+    const minute = String(minutes % 60).padStart(2, "0");
+
+    return `${hour}:${minute}`;
+}
+
+function timeToMinutes(time) {
+    const match =
+        typeof time === "string" &&
+        /^(\d{2}):(\d{2})$/.exec(time);
+
+    if (!match) return null;
+
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+
+    if (hours > 23 || minutes > 59) return null;
+
+    return hours * 60 + minutes;
+}
+
+function isBookableSlot(time) {
+    const minutes = timeToMinutes(time);
+
+    return (
+        minutes !== null &&
+        minutes >= BUSINESS_DAY_START_MINUTES &&
+        minutes + SLOT_DURATION_MINUTES <= BUSINESS_DAY_END_MINUTES &&
+        (minutes - BUSINESS_DAY_START_MINUTES) %
+        SLOT_DURATION_MINUTES ===
+        0
+    );
+}
+
+function createAllSlots() {
+    const slots = [];
+
+    for (
+        let minutes = BUSINESS_DAY_START_MINUTES;
+        minutes + SLOT_DURATION_MINUTES <= BUSINESS_DAY_END_MINUTES;
+        minutes += SLOT_DURATION_MINUTES
+    ) {
+        slots.push(minutesToTime(minutes));
+    }
+
+    return slots;
+}
+
+function getBrokerId(value) {
+    if (typeof value === "string" && value.trim()) {
+        return value.trim();
+    }
+
+    return DEFAULT_BROKER_ID;
+}
+
+function validateBookingInput(body) {
+    const { date, time, meetingType, customer } = body;
+    const errors = [];
+
+    if (!isValidBookingDate(date)) {
+        errors.push("date must be a valid YYYY-MM-DD value");
+    }
+
+    if (!isBookableSlot(time)) {
+        errors.push(
+            "time must be an available 30-minute business-hours slot",
+        );
+    }
+
+    if (!["zoom", "phone"].includes(meetingType)) {
+        errors.push("meetingType must be either zoom or phone");
+    }
+
+    if (!customer?.name?.trim()) {
+        errors.push("customer name is required");
+    }
+
+    if (
+        meetingType === "zoom" &&
+        !customer?.email?.trim()
+    ) {
+        errors.push(
+            "customer email is required for a Zoom meeting",
+        );
+    }
+
+    if (
+        meetingType === "phone" &&
+        !customer?.phone?.trim()
+    ) {
+        errors.push(
+            "customer phone is required for a phone meeting",
+        );
+    }
+
+    return errors;
+}
+
+export async function getAvailability(req, res) {
+    const { date } = req.query;
+
+    if (!isValidBookingDate(date)) {
+        return res.status(400).json({
+            error: "date must be a valid YYYY-MM-DD value",
+        });
+    }
+
+    try {
+        const brokerId = getBrokerId(req.query.brokerId);
+
+        const confirmedBookings = await getBookingsCollection()
+            .find(
+                {
+                    brokerId,
+                    bookingDate: date,
+                    status: "confirmed",
+                },
+                {
+                    projection: {
+                        startTime: 1,
+                    },
+                },
+            )
+            .toArray();
+
+        const unavailableTimes = new Set(
+            confirmedBookings.map((booking) => booking.startTime),
+        );
+
+        return res.json({
+            date,
+            timeZone: MELBOURNE_TIME_ZONE,
+            slotDurationMinutes: SLOT_DURATION_MINUTES,
+            slots: createAllSlots().filter(
+                (time) => !unavailableTimes.has(time),
+            ),
+        });
+    } catch (error) {
+        console.error("Unable to load booking availability:", error);
+
+        return res.status(500).json({
+            error: "Unable to load booking availability",
+        });
+    }
+}
+
+export async function createBooking(req, res) {
+    const errors = validateBookingInput(req.body);
+
+    if (errors.length > 0) {
+        return res.status(400).json({
+            error: "Invalid booking",
+            details: errors,
+        });
+    }
+
+    try {
+        await getBookingIndexes();
+
+        const { date, time, meetingType, customer } = req.body;
+        const startMinutes = timeToMinutes(time);
+
+        const booking = {
+            brokerId: getBrokerId(req.body.brokerId),
+            bookingDate: date,
+            startTime: time,
+            endTime: minutesToTime(
+                startMinutes + SLOT_DURATION_MINUTES,
+            ),
+            durationMinutes: SLOT_DURATION_MINUTES,
+            timeZone: MELBOURNE_TIME_ZONE,
+            meetingType,
+
+            customer: {
+                name: customer.name.trim(),
+                ...(meetingType === "zoom"
+                    ? { email: customer.email.trim() }
+                    : { phone: customer.phone.trim() }),
+                note: customer.note?.trim() || "",
+            },
+
+            status: "confirmed",
+
+            // Future Microsoft Graph / Outlook integration point.
+            /*
+            calendar: {
+            },
+            */
+
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+
+        const result = await getBookingsCollection().insertOne(
+            booking,
+        );
+
+        return res.status(201).json({
+            booking: {
+                ...booking,
+                _id: result.insertedId,
+            },
+        });
+    } catch (error) {
+        if (error?.code === 11000) {
+            return res.status(409).json({
+                error:
+                    "This time slot has just been booked. Please choose another time.",
+            });
+        }
+
+        console.error("Unable to create booking:", error);
+
+        return res.status(500).json({
+            error: "Unable to create booking",
+        });
+    }
+}
