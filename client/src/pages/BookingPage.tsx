@@ -96,7 +96,8 @@ function BookingPage() {
                                     value={selectedDate}
                                     onChange={setSelectedDate}
                                 />
-
+                            </div>
+                            <div className={styles.scheduleGrid}>
                                 <TimeSlotGrid
                                     date={selectedDate}
                                     times={availableTimes}
