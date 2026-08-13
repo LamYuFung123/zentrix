@@ -3,6 +3,8 @@ import {
     getBookingsCollection
 } from "../models/booking.js"
 
+import clientController from "./clientController.js";
+
 const SLOT_DURATION_MINUTES = 30;
 const BUSINESS_DAY_START_MINUTES = 9 * 60; // 9:00 AM
 const BUSINESS_DAY_END_MINUTES = 17 * 60; // 5:00 PM
@@ -80,7 +82,7 @@ function getBrokerId(value) {
 }
 
 function validateBookingInput(body) {
-    const { date, time, meetingType, customer } = body;
+    const { date, time, meetingType, client } = body;
     const errors = [];
 
     if (!isValidBookingDate(date)) {
@@ -97,25 +99,25 @@ function validateBookingInput(body) {
         errors.push("meetingType must be either zoom or phone");
     }
 
-    if (!customer?.name?.trim()) {
-        errors.push("customer name is required");
+    if (!client?.name?.trim()) {
+        errors.push("client name is required");
     }
 
     if (
         meetingType === "zoom" &&
-        !customer?.email?.trim()
+        !client?.email?.trim()
     ) {
         errors.push(
-            "customer email is required for a Zoom meeting",
+            "client email is required for a Zoom meeting",
         );
     }
 
     if (
         meetingType === "phone" &&
-        !customer?.phone?.trim()
+        !client?.phone?.trim()
     ) {
         errors.push(
-            "customer phone is required for a phone meeting",
+            "client phone is required for a phone meeting",
         );
     }
 
@@ -183,11 +185,17 @@ export async function createBooking(req, res) {
     try {
         await getBookingIndexes();
 
-        const { date, time, meetingType, customer } = req.body;
+        const { date, time, meetingType, client } = req.body;
+
+        const savedClient = await clientController.findOrCreate(
+            client,
+            meetingType,
+        );
         const startMinutes = timeToMinutes(time);
 
         const booking = {
             brokerId: getBrokerId(req.body.brokerId),
+            clientId: savedClient._id,
             bookingDate: date,
             startTime: time,
             endTime: minutesToTime(
@@ -197,12 +205,12 @@ export async function createBooking(req, res) {
             timeZone: MELBOURNE_TIME_ZONE,
             meetingType,
 
-            customer: {
-                name: customer.name.trim(),
+            client: {
+                name: client.name.trim(),
                 ...(meetingType === "zoom"
-                    ? { email: customer.email.trim() }
-                    : { phone: customer.phone.trim() }),
-                note: customer.note?.trim() || "",
+                    ? { email: client.email.trim() }
+                    : { phone: client.phone.trim() }),
+                note: client.note?.trim() || "",
             },
 
             status: "confirmed",

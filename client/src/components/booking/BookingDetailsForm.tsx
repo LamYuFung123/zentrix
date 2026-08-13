@@ -45,7 +45,7 @@ function BookingDetailsForm({
             date: toApiDate(date),
             time,
             meetingType,
-            customer: {
+            client: {
               name,
               ...(meetingType === "zoom"
                 ? { email: contact }
