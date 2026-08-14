@@ -42,6 +42,8 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(390px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
 
   overflow: hidden;
 
@@ -54,7 +56,6 @@
 }
 
 .schedulePanel {
-  min-height: 660px;
   padding: 28px;
 }
 
@@ -146,10 +147,17 @@
   --color-brand: var(--booking-blue);
   --color-brand-dark: var(--booking-blue-hover);
 
+  align-self: center;
+
+
   padding: 28px;
 
   background-color: var(--booking-navy);
   color: #ffffff;
+
+  border-radius: 18px;
+
+  box-shadow: 0 18px 50px rgba(28, 55, 90, 0.08);
 }
 
 .confirmHeading h2 {
