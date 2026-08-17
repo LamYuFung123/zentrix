@@ -11,7 +11,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
 
   background-color: var(--color-background);
   color: var(--color-text);
@@ -26,7 +26,7 @@ body {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 h1,
@@ -80,6 +80,12 @@ a {
 
 a:hover {
   color: var(--color-brand-dark);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
 }
 
 img,
@@ -164,7 +170,7 @@ hr {
 
 ::selection {
   background-color: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .container-app {
@@ -181,7 +187,7 @@ hr {
 }
 
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .page-section {
@@ -219,5 +225,11 @@ hr {
 
   .page-section {
     padding-block: var(--space-7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

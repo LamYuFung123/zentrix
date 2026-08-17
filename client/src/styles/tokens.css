@@ -1,23 +1,27 @@
 :root {
-  --color-brand: #183a63;
-  --color-brand-dark: #102943;
-  --color-brand-medium: #315f8c;
-  --color-brand-light: #edf3f8;
+  /* Secure Finance Group brand */
+  --color-brand: #0a2772;
+  --color-brand-dark: #071d55;
+  --color-brand-medium: #27488f;
+  --color-brand-light: #edf1f8;
+  --color-brand-rgb: 10, 39, 114;
 
-  --color-accent: #c6a66b;
-  --color-accent-dark: #a8874f;
-  --color-accent-light: #f5efe3;
+  /* Keep accent within the same blue brand family */
+  --color-accent: var(--color-brand);
+  --color-accent-dark: var(--color-brand-dark);
+  --color-accent-light: var(--color-brand-light);
 
-  --color-background: #f8f8f6;
+  --color-background: #fdfdfd;
   --color-surface: #ffffff;
-  --color-surface-soft: #f1f3f4;
+  --color-surface-soft: #f6f8fb;
 
   --color-text: #17212b;
   --color-text-muted: #68727c;
   --color-text-subtle: #8d969f;
+  --color-text-inverse: #ffffff;
 
-  --color-border: #dfe3e6;
-  --color-border-strong: #c7cdd2;
+  --color-border: #dce2ec;
+  --color-border-strong: #c8d1df;
 
   --color-success: #35745b;
   --color-success-light: #e8f4ee;
@@ -28,19 +32,21 @@
   --color-error: #b74343;
   --color-error-light: #faeaea;
 
-  --color-info: #315f8c;
-  --color-info-light: #edf3f8;
+  --color-info: var(--color-brand);
+  --color-info-light: var(--color-brand-light);
 
   --font-body:
-    "Inter",
-    "Helvetica Neue",
-    Arial,
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
     sans-serif;
 
   --font-heading:
-    "Inter",
-    "Helvetica Neue",
-    Arial,
+    "Avenir Next",
+    "Segoe UI Variable Display",
+    "Segoe UI",
+    system-ui,
     sans-serif;
 
   --font-weight-regular: 400;
@@ -92,11 +98,11 @@
   --input-border: var(--color-border);
   --input-border-focus: var(--color-brand);
 
-  --focus-ring: 0 0 0 3px rgba(24, 58, 99, 0.14);
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-rgb), 0.18);
 
   --button-primary-background: var(--color-brand);
   --button-primary-background-hover: var(--color-brand-dark);
-  --button-primary-text: #ffffff;
+  --button-primary-text: var(--color-text-inverse);
 
   --button-secondary-background: transparent;
   --button-secondary-border: var(--color-brand);
