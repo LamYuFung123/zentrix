@@ -1,20 +1,36 @@
 import { useState } from "react";
-import Button from "../../ui/Button/Button";
+import { Link, NavLink } from "react-router";
+
 import styles from "./Navbar.module.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
+
   return (
     <header className={styles.header}>
       <div className={`container-app ${styles.navbar}`}>
-        <a href="/" className={styles.logo} aria-label="Secure Finance Group home">
-          <span className={styles.logoPrimary}>Secure</span>
-          <span className={styles.logoSecondary}>Finance Group</span>
-        </a>
+        <Link
+          to="/"
+          className={styles.brand}
+          aria-label="Secure Finance Group home"
+          onClick={closeMenu}
+        >
+          <span className={styles.brandMark}>S</span>
+
+          <span className={styles.brandText}>
+            <strong>Secure Finance Group</strong>
+            <small>Mortgage & lending guidance</small>
+          </span>
+        </Link>
 
         <button
-          className={styles.menuButton}
+          className={`${styles.menuButton} ${
+            menuOpen ? styles.menuButtonOpen : ""
+          }`}
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
@@ -31,25 +47,43 @@ function Navbar() {
           }`}
           aria-label="Main navigation"
         >
-          <a href="/" className={styles.navLink}>
+          <NavLink
+            to="/"
+            end
+            onClick={closeMenu}
+            className={({ isActive }) =>
+              `${styles.navLink} ${
+                isActive ? styles.active : ""
+              }`
+            }
+          >
             Home
-          </a>
+          </NavLink>
 
-          <a href="/services" className={styles.navLink}>
+          <a
+            href="/#services"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
             Services
           </a>
 
-          <a href="/about" className={styles.navLink}>
+          <a
+            href="/#approach"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
             About
           </a>
 
-          <a href="/contact" className={styles.navLink}>
-            Contact
-          </a>
-
-          <a href="/book" className={styles.bookingLink}>
-            <Button>Book a meeting</Button>
-          </a>
+          <Link
+            to="/book"
+            className={styles.bookingLink}
+            onClick={closeMenu}
+          >
+            <span>Book a meeting</span>
+            <span className={styles.bookingArrow}>→</span>
+          </Link>
         </nav>
       </div>
     </header>

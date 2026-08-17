@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import BookingLayout from "../layouts/booking/BookingLayout";
+import PublicLayout from "../layouts/PublicLayout";
 
 import DateSelector from "../components/booking/DateSelector";
 import TimeSlotGrid from "../components/booking/TimeSlotGrid";
@@ -39,12 +39,12 @@ function BookingPage() {
     );
 
     return (
-        <BookingLayout>
+        <PublicLayout>
             <section className={styles.page}>
                 <div className="container-app">
                     <div className={styles.hero}>
                         <h1>Book an appointment</h1>
-                        <p>Discover the best way to get your financial needs met.</p>
+                        <p> Choose a convenient time for a 30 minute Zoom or phone call with Shelly.</p>
                     </div>
 
                     <div className={styles.bookingShell}>
@@ -103,7 +103,7 @@ function BookingPage() {
                     </div>
                 </div>
             </section>
-        </BookingLayout>
+        </PublicLayout>
   );
 }
 
