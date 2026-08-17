@@ -99,26 +99,20 @@ function validateBookingInput(body) {
         errors.push("meetingType must be either zoom or phone");
     }
 
-    if (!client?.name?.trim()) {
-        errors.push("client name is required");
+    if (!client?.first_name?.trim()) {
+        errors.push("client first name is required");
     }
 
-    if (
-        meetingType === "zoom" &&
-        !client?.email?.trim()
-    ) {
-        errors.push(
-            "client email is required for a Zoom meeting",
-        );
+        if (!client?.last_name?.trim()) {
+        errors.push("client last name is required");
     }
 
-    if (
-        meetingType === "phone" &&
-        !client?.phone?.trim()
-    ) {
-        errors.push(
-            "client phone is required for a phone meeting",
-        );
+    if (!client?.email?.trim()) {
+        errors.push("client email is required");
+    }
+
+        if (!client?.phone?.trim()) {
+        errors.push("client phone is required");
     }
 
     return errors;
@@ -185,11 +179,11 @@ export async function createBooking(req, res) {
     try {
         await getBookingIndexes();
 
-        const { date, time, meetingType, client } = req.body;
+        const { date, time, meetingType, note, client } = req.body;
 
         const savedClient = await clientController.findOrCreate(
             client,
-            meetingType,
+            meetingType
         );
         const startMinutes = timeToMinutes(time);
 
@@ -204,13 +198,13 @@ export async function createBooking(req, res) {
             durationMinutes: SLOT_DURATION_MINUTES,
             timeZone: MELBOURNE_TIME_ZONE,
             meetingType,
+            note: note?.trim() || "",
 
             client: {
-                name: client.name.trim(),
-                ...(meetingType === "zoom"
-                    ? { email: client.email.trim() }
-                    : { phone: client.phone.trim() }),
-                note: client.note?.trim() || "",
+                first_name: client.first_name.trim(),
+                last_name: client.last_name.trim(),
+                email: client.email.trim(),
+                phone: client.phone.trim(),
             },
 
             status: "confirmed",

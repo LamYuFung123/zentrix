@@ -26,8 +26,10 @@ function BookingDetailsForm({
   date,
   time,
 }: BookingDetailsFormProps) {
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [first_name, setFName] = useState("");
+  const [last_name, setLName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
 
   async function handleSubmit(event: SubmitEvent) {
@@ -45,12 +47,12 @@ function BookingDetailsForm({
             date: toApiDate(date),
             time,
             meetingType,
+            note,
             client: {
-              name,
-              ...(meetingType === "zoom"
-                ? { email: contact }
-                : { phone: contact }),
-              note,
+              first_name,
+              last_name,
+              email,
+              phone,
             },
           }),
         },
@@ -87,32 +89,53 @@ function BookingDetailsForm({
       className={styles.form}
       onSubmit={handleSubmit}
     >
+      <div className={styles.name}>
+        <Input
+          label="First Name"
+          name="fName"
+          value={first_name}
+          onChange={(event) =>
+            setFName(event.target.value)
+          }
+          placeholder="John"
+          autoComplete="fName"
+          required
+        />
+
+        <Input
+          label="Last Name"
+          name="lName"
+          value={last_name}
+          onChange={(event) =>
+            setLName(event.target.value)
+          }
+          placeholder="Doe"
+          autoComplete="lName"
+          required
+        />
+      </div>
+
       <Input
-        label="Name"
-        name="name"
-        value={name}
+        label="Email"
+        name="email"
+        value={email}
         onChange={(event) =>
-          setName(event.target.value)
+          setEmail(event.target.value)
         }
-        placeholder="Your name"
-        autoComplete="name"
+        placeholder="name@email.com"
+        autoComplete="email"
         required
       />
 
       <Input
-        label={isZoom ? "Email" : "Mobile"}
-        name={isZoom ? "email" : "mobile"}
-        type={isZoom ? "email" : "tel"}
-        value={contact}
+        label="Mobile"
+        name="mobile"
+        value={phone}
         onChange={(event) =>
-          setContact(event.target.value)
+          setPhone(event.target.value)
         }
-        placeholder={
-          isZoom
-            ? "name@email.com"
-            : "04xx xxx xxx"
-        }
-        autoComplete={isZoom ? "email" : "tel"}
+        placeholder="04xx xxx xxx"
+        autoComplete="tel"
         required
       />
 
