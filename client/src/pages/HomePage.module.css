@@ -89,6 +89,63 @@
 
   gap: var(--space-5);
 }
+.heroBookingButton {
+  animation:
+    heroBookingAttention 7s 1.5s ease-in-out infinite;
+}
+
+@keyframes heroBookingAttention {
+  /* Stay still */
+  0%,
+  55% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  /* Gentle pulse */
+  57% {
+    scale: 1.135;
+  }
+
+  /* Wiggle */
+  59% {
+    translate: -4px 0;
+    rotate: -2deg;
+    scale: 1.135;
+  }
+
+  61% {
+    translate: 2px 0;
+    rotate: 1deg;
+    scale: 1.035;
+  }
+
+  63% {
+    translate: -2px 0;
+    rotate: -0.7deg;
+    scale: 1.025;
+  }
+
+  65% {
+    translate: 2px 0;
+    rotate: 0.7deg;
+    scale: 1.015;
+  }
+
+  67% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  /* Stay still again */
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
 
 .secondaryLink {
   display: inline-flex;
@@ -983,7 +1040,8 @@
 @media (prefers-reduced-motion: reduce) {
   .heroCopy,
   .heroVisual,
-  .heroMessage {
+  .heroMessage,
+  .heroBookingButton {
     animation: none;
   }
 

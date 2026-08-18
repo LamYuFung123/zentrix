@@ -34,7 +34,9 @@ function HomePage() {
             </p>
 
             <div className={styles.heroActions}>
-              <Button onClick={goToBooking}>
+              <Button 
+                className={styles.heroBookingButton}
+                onClick={goToBooking}>
                 Book a meeting
               </Button>
 
@@ -54,7 +56,7 @@ function HomePage() {
               />
 
               <div className={styles.photoCaption}>
-                <strong>Shelly Baniwal</strong>
+                <strong>Shelly</strong>
                 <span>Mortgage Broker</span>
               </div>
             </div>
