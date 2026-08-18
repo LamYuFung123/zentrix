@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import PublicLayout from "../layouts/PublicLayout";
 
-import DateSelector from "../components/booking/DateSelector";
+import DateSelector, { firstBookableDate } from "../components/booking/DateSelector";
 import TimeSlotGrid from "../components/booking/TimeSlotGrid";
 import MeetingTypeSelector from "../components/booking/MeetingTypeSelector";
 import type { MeetingType } from "../components/booking/MeetingTypeSelector";
@@ -23,8 +23,7 @@ function BookingPage() {
     const [meetingType, setMeetingType] =
         useState<MeetingType>("zoom");
 
-    const [selectedDate, setSelectedDate] =
-        useState<Date>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date>(firstBookableDate);
 
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
 
@@ -38,6 +37,12 @@ function BookingPage() {
             month: "short",
         },
     );
+
+    function handleDateChange(date: Date) {
+        if (date.getTime() < firstBookableDate().getTime()) return;
+        setSelectedDate(date);
+    }
+
 
     useEffect(() => {
         const controller = new AbortController();
@@ -94,7 +99,7 @@ function BookingPage() {
                             <div className={styles.scheduleGrid}>
                                 <DateSelector
                                     value={selectedDate}
-                                    onChange={setSelectedDate}
+                                    onChange={handleDateChange}
                                 />
                             </div>
                             <div className={styles.scheduleGrid}>
@@ -141,7 +146,7 @@ function BookingPage() {
                 </div>
             </section>
         </PublicLayout>
-  );
+    );
 }
 
 export default BookingPage;

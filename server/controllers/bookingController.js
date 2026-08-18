@@ -12,6 +12,42 @@ const MELBOURNE_TIME_ZONE = "Australia/Melbourne";
 
 const DEFAULT_BROKER_ID = "default";
 
+function getMelbourneNow() {
+    const parts = new Intl.DateTimeFormat("en-AU", {
+        timeZone: MELBOURNE_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+    }).formatToParts(new Date());
+
+    const value = {};
+
+    for (const part of parts) {
+        value[part.type] = part.value;
+    }
+
+    return {
+        date: `${value.year}-${value.month}-${value.day}`,
+        minutes: Number(value.hour) * 60 + Number(value.minute),
+    };
+}
+
+function isPastDate(date, now = getMelbourneNow()) {
+    return date < now.date;
+}
+
+function isPastSlot(date, time, now = getMelbourneNow()) {
+    if (isPastDate(date, now)) return true;
+    if (date > now.date) return false;
+
+    const minutes = timeToMinutes(time);
+
+    return minutes === null || minutes <= now.minutes;
+}
+
 function isValidBookingDate(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
         return false;
@@ -103,7 +139,7 @@ function validateBookingInput(body) {
         errors.push("client first name is required");
     }
 
-        if (!client?.last_name?.trim()) {
+    if (!client?.last_name?.trim()) {
         errors.push("client last name is required");
     }
 
@@ -111,7 +147,7 @@ function validateBookingInput(body) {
         errors.push("client email is required");
     }
 
-        if (!client?.phone?.trim()) {
+    if (!client?.phone?.trim()) {
         errors.push("client phone is required");
     }
 
@@ -149,12 +185,24 @@ export async function getAvailability(req, res) {
             confirmedBookings.map((booking) => booking.startTime),
         );
 
+        const now = getMelbourneNow();
+
+        if (isPastDate(date, now)) {
+            return res.json({
+                date,
+                timeZone: MELBOURNE_TIME_ZONE,
+                slotDurationMinutes: SLOT_DURATION_MINUTES,
+                slots: [],
+            });
+        }
+
         return res.json({
             date,
             timeZone: MELBOURNE_TIME_ZONE,
             slotDurationMinutes: SLOT_DURATION_MINUTES,
             slots: createAllSlots().filter(
-                (time) => !unavailableTimes.has(time),
+                (time) => !unavailableTimes.has(time) &&
+                    !isPastSlot(date, time, now),
             ),
         });
     } catch (error) {
