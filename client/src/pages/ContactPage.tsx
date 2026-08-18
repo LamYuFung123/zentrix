@@ -4,29 +4,10 @@ import Button from "../components/ui/Button/Button";
 
 import styles from "./ContactPage.module.css";
 
-function ConversationIcon() {
+function ConversationIcon() { //From https://flowbite.com/icons/
   return (
-    <svg
-      viewBox="0 0 120 100"
-      role="img"
-      aria-label="Conversation"
-      className={styles.conversationIcon}
-    >
-      <path
-        d="M25 18H95C104 18 111 25 111 34V61C111 70 104 77 95 77H65L45 93L50 77H25C16 77 9 70 9 61V34C9 25 16 18 25 18Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinejoin="round"
-      />
-
-      <path
-        d="M38 48H52M60 48H74M82 48H94"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
+    <svg className="w-8 h-8 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17h6l3 3v-3h2V9h-2M4 4h11v8H9l-3 3v-3H4V4Z"/>
     </svg>
   );
 }
