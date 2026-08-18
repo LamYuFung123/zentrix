@@ -14,7 +14,7 @@
     linear-gradient(
       110deg,
       var(--color-background) 0%,
-      var(--color-brand-light) 100%
+      var(--color-brand-soft) 100%
     );
 }
 
@@ -43,7 +43,7 @@
 .heroIntro {
   margin-bottom: var(--space-5);
 
-  color: var(--color-brand-medium);
+  color: var(--color-brand);
 
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -613,7 +613,7 @@
 }
 
 .serviceLabel {
-  color: var(--color-brand-medium);
+  color: var(--color-brand);
 
   font-size: var(--font-size-sm);
 }
