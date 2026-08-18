@@ -1,7 +1,9 @@
 .calendar {
   padding: var(--space-5);
-  background-color: #f7faff;
-  border: 1px solid #d4e0f0;
+
+  background-color: var(--color-brand-light);
+
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
 
@@ -9,8 +11,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   margin-bottom: var(--space-4);
-  color: #0a2772;
+
+  color: var(--color-brand);
 }
 
 .controls {
@@ -19,64 +23,100 @@
 }
 
 .controls button {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  background-color: #ffffff;
-  color: #0a2772;
-  border: 1px solid #d4e0f0;
+
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+
+  border: 1px solid var(--color-border);
   border-radius: 50%;
+
   font-size: 1.1rem;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.controls button:hover {
+  border-color: var(--color-brand);
+}
+
+.controls button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .weekdays,
 .days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .weekdays {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .weekdays span {
   text-align: center;
-  color: #66768e;
-  font-size: 0.68rem;
+
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
 }
 
 .days button,
 .otherMonth {
   aspect-ratio: 1.15;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+
+  border-radius: var(--radius-md);
+
   font-size: var(--font-size-xs);
 }
 
 .days button {
-  background-color: #ffffff;
-  color: #0a2772;
-  border: 1px solid #d4e0f0;
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+
+  border: 1px solid var(--color-border);
+
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .days button:hover {
-  border-color: #43b0f1;
+  border-color: var(--color-brand);
+}
+
+.days button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .days .selected {
-  background-color: #43b0f1;
-  border-color: #43b0f1;
-  color: #ffffff;
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-text-inverse);
 }
 
 .otherMonth {
-  color: #a8b4c5;
+  color: var(--color-text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button,
+  .days button {
+    transition: none;
+  }
 }
