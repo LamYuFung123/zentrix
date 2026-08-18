@@ -1,27 +1,27 @@
 :root {
   /* Secure Finance Group brand */
-  --color-brand: #0a2772;
-  --color-brand-dark: #071d55;
-  --color-brand-medium: #27488f;
-  --color-brand-light: #edf1f8;
-  --color-brand-rgb: 10, 39, 114;
+  --color-brand: #021a4d;
+  --color-brand-dark: #021a4d;
+  --color-brand-medium: #43b0f1;
+  --color-brand-soft: #8cd3fc;
+  --color-brand-light: #f5fcfc;
+  --color-brand-rgb: 2, 26, 77;
 
-  /* Keep accent within the same blue brand family */
-  --color-accent: var(--color-brand);
+  --color-accent: var(--color-brand-medium);
   --color-accent-dark: var(--color-brand-dark);
-  --color-accent-light: var(--color-brand-light);
+  --color-accent-light: var(--color-brand-soft);
 
-  --color-background: #fdfdfd;
+  --color-background: var(--color-brand-light);
   --color-surface: #ffffff;
-  --color-surface-soft: #f6f8fb;
+  --color-surface-soft: var(--color-brand-light);
 
   --color-text: #17212b;
   --color-text-muted: #68727c;
   --color-text-subtle: #8d969f;
   --color-text-inverse: #ffffff;
 
-  --color-border: #dce2ec;
-  --color-border-strong: #c8d1df;
+  --color-border: #dce8ee;
+  --color-border-strong: #c6dce8;
 
   --color-success: #35745b;
   --color-success-light: #e8f4ee;
@@ -32,7 +32,7 @@
   --color-error: #b74343;
   --color-error-light: #faeaea;
 
-  --color-info: var(--color-brand);
+  --color-info: var(--color-brand-medium);
   --color-info-light: var(--color-brand-light);
 
   --font-body:
@@ -101,8 +101,9 @@
   --focus-ring: 0 0 0 3px rgba(var(--color-brand-rgb), 0.18);
 
   --button-primary-background: var(--color-brand);
-  --button-primary-background-hover: var(--color-brand-dark);
-  --button-primary-text: var(--color-text-inverse);
+  --button-primary-background-hover: var(--color-brand-medium);
+  --button-primary-text: #ffffff;
+  --button-primary-text-hover: var(--color-brand);
 
   --button-secondary-background: transparent;
   --button-secondary-border: var(--color-brand);
