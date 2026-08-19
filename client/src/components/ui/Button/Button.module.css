@@ -53,6 +53,7 @@
 .primary:hover:not(:disabled) {
   background-color: var(--button-primary-background-hover);
   border-color: var(--button-primary-background-hover);
+  color: var(--button-primary-text-hover);
 }
 
 .secondary {
