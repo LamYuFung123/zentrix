@@ -5,13 +5,13 @@
 }
 
 .form label {
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
-.form input,
-.form textarea {
-  background-color: #ffffff;
-  color: #17212b;
+.name {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
 }
 
 .noteField {
@@ -21,55 +21,63 @@
 
 .noteField label {
   margin-bottom: var(--space-2);
+
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }
 
 .noteField label span {
-  margin-left: 4px;
-  opacity: 0.7;
+  margin-left: var(--space-1);
+
+  opacity: 0.72;
+
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
 }
 
 .noteField textarea {
   min-height: 64px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-}
-
-.noteField textarea:focus {
-  border-color: #43b0f1;
 }
 
 .reminder {
   min-height: 46px;
+
   display: flex;
   align-items: center;
   gap: var(--space-3);
+
   padding: var(--space-3);
-  background-color: #eaf4ff;
-  color: #18437e;
+
+  background-color: var(--color-info-light);
+  color: var(--color-info);
+
   border-radius: var(--radius-md);
+
   font-size: var(--font-size-xs);
 }
 
 .reminder span {
   width: 24px;
   height: 24px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 24px;
-  background-color: #ffffff;
-  color: #2a9e79;
+
+  background-color: var(--color-surface);
+  color: var(--color-success);
+
   border-radius: 50%;
+
   font-weight: var(--font-weight-bold);
 }
 
 .footerNote {
-  margin: -4px 0 0;
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 0.68rem;
+  margin: calc(var(--space-1) * -1) 0 0;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  font-size: var(--font-size-xs);
   text-align: center;
 }
