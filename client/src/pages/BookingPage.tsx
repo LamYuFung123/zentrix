@@ -2,29 +2,21 @@ import { useEffect, useState } from "react";
 
 import PublicLayout from "../layouts/PublicLayout";
 
-import DateSelector from "../components/booking/DateSelector";
+import DateSelector, { firstBookableDate } from "../components/booking/DateSelector";
 import TimeSlotGrid from "../components/booking/TimeSlotGrid";
 import MeetingTypeSelector from "../components/booking/MeetingTypeSelector";
 import type { MeetingType } from "../components/booking/MeetingTypeSelector";
 import BookingDetailsForm from "../components/booking/BookingDetailsForm";
 
+import { fetchAvailability, isPastSlot } from "../lib/bookingApi";
+
 import styles from "./BookingPage.module.css";
-
-function toApiDate(date: Date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-
-}
 
 function BookingPage() {
     const [meetingType, setMeetingType] =
         useState<MeetingType>("zoom");
 
-    const [selectedDate, setSelectedDate] =
-        useState<Date>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date>(firstBookableDate);
 
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
 
@@ -39,27 +31,31 @@ function BookingPage() {
         },
     );
 
+    function handleDateChange(date: Date) {
+        if (date.getTime() < firstBookableDate().getTime()) return;
+        setSelectedDate(date);
+    }
+
+
     useEffect(() => {
         const controller = new AbortController();
 
         async function loadAvailability() {
-            const response = await fetch(
-                `http://localhost:5050/api/bookings/availability?date=${toApiDate(selectedDate)}`,
-                { signal: controller.signal },
+            const data = await fetchAvailability(
+                selectedDate,
+                controller.signal
             );
 
-            const data = await response.json();
+            const upcoming = data.slots.filter(
+                (time) => !isPastSlot(selectedDate, time),
+            );
 
-            if (!response.ok) {
-                throw new Error(data.error || "Unable to load availability");
-            }
-
-            setAvailableTimes(data.slots);
+            setAvailableTimes(upcoming);
 
             setSelectedTime((current) =>
                 data.slots.includes(current)
                     ? current
-                    : data.slots[0] || "",
+                    : upcoming[0] || "",
             );
         }
 
@@ -94,7 +90,7 @@ function BookingPage() {
                             <div className={styles.scheduleGrid}>
                                 <DateSelector
                                     value={selectedDate}
-                                    onChange={setSelectedDate}
+                                    onChange={handleDateChange}
                                 />
                             </div>
                             <div className={styles.scheduleGrid}>
