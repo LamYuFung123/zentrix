@@ -3,7 +3,7 @@ import {
     getBookingsCollection
 } from "../models/booking.js"
 
-import { ObjectId } from "mongodb";
+import { isValidObjectId } from "../utils/objectId.js";
 
 import {
     signManageToken,
@@ -390,12 +390,12 @@ export async function createBooking(req, res) {
 async function resolveManageableBooking(token) {
     const bookingId = verifyManageToken(token);
 
-    if (!bookingId || !ObjectId.isValid(bookingId)) {
+    if (!bookingId || !isValidObjectId(bookingId)) {
         return null;
     }
 
     const booking = await getBookingsCollection().findOne({
-        _id: new ObjectId(bookingId),
+        _id: bookingId,
     });
 
     if (!booking) {
@@ -644,13 +644,13 @@ export async function adminRescheduleBooking(req, res) {
 
     const { id } = req.params;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
         return res.status(404).json({ error: "Booking not found" });
     }
 
     try {
         const booking = await getBookingsCollection().findOne({
-            _id: new ObjectId(id),
+            _id: id,
         });
 
         // Returning 404 (not 403) for a booking that exists but belongs to
@@ -686,13 +686,13 @@ export async function adminRescheduleBooking(req, res) {
 export async function adminCancelBooking(req, res) {
     const { id } = req.params;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
         return res.status(404).json({ error: "Booking not found" });
     }
 
     try {
         const booking = await getBookingsCollection().findOne({
-            _id: new ObjectId(id),
+            _id: id,
         });
 
         if (!booking || booking.brokerId !== req.staffEmail) {

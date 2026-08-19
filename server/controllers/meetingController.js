@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { isValidObjectId } from "../utils/objectId.js";
 
 import {
   getMeetingsCollection,
@@ -29,14 +29,14 @@ export async function getMeetingById(req, res) {
   try {
     const { id } = req.params;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
       return res.status(400).json({
         error: "Invalid meeting ID",
       });
     }
 
     const meeting = await getMeetingsCollection().findOne({
-      _id: new ObjectId(id),
+      _id: id,
     });
 
     if (!meeting) {
@@ -132,7 +132,7 @@ export async function updateTranscript(req, res) {
     const { id } = req.params;
     const { segments } = req.body;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
       return res.status(400).json({
         error: "Invalid meeting ID",
       });
@@ -166,7 +166,7 @@ export async function updateTranscript(req, res) {
 
     const result = await getMeetingsCollection().updateOne(
       {
-        _id: new ObjectId(id),
+        _id: id,
       },
       {
         $set: {
@@ -186,7 +186,7 @@ export async function updateTranscript(req, res) {
 
     const updatedMeeting =
       await getMeetingsCollection().findOne({
-        _id: new ObjectId(id),
+        _id: id,
       });
 
     return res.json({
@@ -209,7 +209,7 @@ export async function deleteTranscript(req, res) {
   try {
     const { id } = req.params;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
       return res.status(400).json({
         error: "Invalid meeting ID",
       });
@@ -217,7 +217,7 @@ export async function deleteTranscript(req, res) {
 
     const result = await getMeetingsCollection().updateOne(
       {
-        _id: new ObjectId(id),
+        _id: id,
       },
       {
         $set: {
@@ -238,7 +238,7 @@ export async function deleteTranscript(req, res) {
 
     const updatedMeeting =
       await getMeetingsCollection().findOne({
-        _id: new ObjectId(id),
+        _id: id,
       });
 
     return res.json({
@@ -268,7 +268,7 @@ export async function updateSummary(req, res) {
       nextSteps,
     } = req.body;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
       return res.status(400).json({
         error: "Invalid meeting ID",
       });
@@ -307,7 +307,7 @@ export async function updateSummary(req, res) {
 
     const result = await getMeetingsCollection().updateOne(
       {
-        _id: new ObjectId(id),
+        _id: id,
       },
       {
         $set: {
@@ -331,7 +331,7 @@ export async function updateSummary(req, res) {
 
     const updatedMeeting =
       await getMeetingsCollection().findOne({
-        _id: new ObjectId(id),
+        _id: id,
       });
 
     return res.json({
@@ -354,7 +354,7 @@ export async function deleteSummary(req, res) {
   try {
     const { id } = req.params;
 
-    if (!ObjectId.isValid(id)) {
+    if (!isValidObjectId(id)) {
       return res.status(400).json({
         error: "Invalid meeting ID",
       });
@@ -362,7 +362,7 @@ export async function deleteSummary(req, res) {
 
     const result = await getMeetingsCollection().updateOne(
       {
-        _id: new ObjectId(id),
+        _id: id,
       },
       {
         $set: {
@@ -385,7 +385,7 @@ export async function deleteSummary(req, res) {
 
     const updatedMeeting =
       await getMeetingsCollection().findOne({
-        _id: new ObjectId(id),
+        _id: id,
       });
 
     return res.json({

@@ -1,34 +1,26 @@
-import { MongoClient, ServerApiVersion } from "mongodb";
-
+import path from "path";
+import { fileURLToPath } from "url";
 import dotenv from "dotenv";
-dotenv.config({ path: "./server/.env" });
 
-const uri = process.env.MONGO_URI || "";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "../.env") });
 
-if (!uri) {
-  throw new Error("MONGO_URI is not defined in server/.env")
+// This host (IE cPanel) doesn't run MongoDB and blocks outbound access to
+// any MongoDB Atlas cluster, so the app runs on MySQL instead — the
+// database cPanel actually provisions. mysqlClient.js exposes the same
+// find/findOne/insertOne/updateOne/... shape models/*.js already used, so
+// nothing outside server/db/ needed to know the difference. See
+// server/db/schema.sql for the table definitions and the DB_* vars
+// required in server/.env.
+for (const name of ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]) {
+    if (!process.env[name]) {
+        console.warn(
+            `${name} is not set in server/.env — the MySQL connection will likely fail. ` +
+            "See server/db/schema.sql for setup notes.",
+        );
+    }
 }
 
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  },
-});
-
-try {
-  // Connect the client to the server
-  await client.connect();
-  // Send a ping to confirm a successful connection
-  await client.db("admin").command({ ping: 1 });
-  console.log(
-    "Pinged your deployment. You successfully connected to MongoDB!"
-  );
-} catch (err) {
-  console.error(err);
-}
-
-let db = client.db("secure_finance");
+const { default: db } = await import("./mysqlClient.js");
 
 export default db;

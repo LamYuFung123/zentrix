@@ -1,4 +1,5 @@
 import db from "../db/connection.js";
+import { deleteExpiredRows } from "../db/mysqlClient.js";
 
 const USED_LOGIN_TOKENS_COLLECTION = "used_login_token";
 
@@ -7,19 +8,12 @@ export function getUsedLoginTokensCollection() {
 }
 
 export async function getUsedLoginTokenIndexes() {
-    const tokens = getUsedLoginTokensCollection();
-
-    await tokens.createIndex(
-        { jti: 1 },
-        { unique: true, name: "unique_jti" },
-    );
-
-    // Auto-expire records once the underlying login link would have
-    // expired anyway, so this collection never grows unbounded.
-    await tokens.createIndex(
-        { expiresAt: 1 },
-        { expireAfterSeconds: 0, name: "expire_used_tokens" },
-    );
+    // The unique index on jti lives in schema.sql (nothing to create at
+    // runtime). Mongo also auto-expired rows here via a TTL index — MySQL
+    // has no equivalent without the event scheduler, so this opportunistic
+    // cleanup (run right before every token check) keeps the table from
+    // growing unbounded instead.
+    await deleteExpiredRows(USED_LOGIN_TOKENS_COLLECTION, "expiresAt");
 }
 
 // Atomically marks a login-link token id ("jti") as used. Returns true the
