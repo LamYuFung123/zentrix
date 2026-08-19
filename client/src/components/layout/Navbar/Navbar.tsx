@@ -34,7 +34,9 @@ function Navbar() {
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((current) => !current)}
+          onClick={() =>
+            setMenuOpen((current) => !current)
+          }
         >
           <span />
           <span />
@@ -96,29 +98,39 @@ function Navbar() {
             Meeting Notes
           </NavLink>
 
-          <a
-            href="/contact-us"
-            className={styles.navLink}
+          <NavLink
+            to="/contact-us"
             onClick={closeMenu}
+            className={({ isActive }) =>
+              `${styles.navLink} ${
+                isActive ? styles.active : ""
+              }`
+            }
           >
             Contact Us
-          </a>
-          
-          <a
-            href="/faq"
-            className={styles.navLink}
+          </NavLink>
+
+          <NavLink
+            to="/faq"
             onClick={closeMenu}
+            className={({ isActive }) =>
+              `${styles.navLink} ${
+                isActive ? styles.active : ""
+              }`
+            }
           >
             FAQ
-          </a>
-          
+          </NavLink>
+
           <Link
             to="/book"
             className={styles.bookingLink}
             onClick={closeMenu}
           >
             <span>Book a meeting</span>
-            <span className={styles.bookingArrow}>→</span>
+            <span className={styles.bookingArrow}>
+              →
+            </span>
           </Link>
         </nav>
       </div>
