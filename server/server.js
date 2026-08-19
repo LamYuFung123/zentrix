@@ -7,6 +7,7 @@ import meeting from "./routes/meeting.js";
 import auth from "./routes/auth.js";
 import contact from "./routes/contact.js";
 import admin from "./routes/admin.js";
+import { startBookingReminderJob } from "./jobs/bookingReminderJob.js";
 
 const PORT = process.env.PORT || 5050;
 const APP_BASE_URL = process.env.APP_BASE_URL || "http://localhost:5173";
@@ -32,3 +33,5 @@ app.use("/api/admin", admin)
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
+
+startBookingReminderJob();

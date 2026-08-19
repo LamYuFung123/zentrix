@@ -318,6 +318,8 @@ export async function createBooking(req, res) {
 
             status: "confirmed",
 
+            icsSequence: 0,
+
             // Future Microsoft Graph / Outlook integration point.
             /*
             calendar: {
@@ -446,6 +448,8 @@ async function applyReschedule(booking, date, time) {
         timeZone: booking.timeZone,
     };
 
+    const nextIcsSequence = (booking.icsSequence ?? 0) + 1;
+
     const updateResult = await getBookingsCollection().updateOne(
         { _id: booking._id, status: "confirmed" },
         {
@@ -455,6 +459,8 @@ async function applyReschedule(booking, date, time) {
                 endTime: minutesToTime(
                     startMinutes + SLOT_DURATION_MINUTES,
                 ),
+                icsSequence: nextIcsSequence,
+                reminder24hSentAt: null,
                 updatedAt: new Date(),
             },
         },
@@ -473,6 +479,7 @@ async function applyReschedule(booking, date, time) {
         bookingDate: date,
         startTime: time,
         endTime: minutesToTime(startMinutes + SLOT_DURATION_MINUTES),
+        icsSequence: nextIcsSequence,
     };
 
     // The reschedule already succeeded, so a problem signing the manage
