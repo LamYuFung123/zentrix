@@ -4,6 +4,7 @@ import PublicLayout from "../layouts/PublicLayout";
 import Button from "../components/ui/Button/Button";
 import Reveal from "../components/ui/Reveal/Reveal";
 
+
 import { faqData } from "../data/faqData";
 
 import styles from "./FAQPage.module.css";
@@ -20,6 +21,16 @@ function FAQPage() {
   const goToBooking = () => {
     window.location.href = "/book";
   };
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredFAQs = faqData.filter((faq) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      faq.question.toLowerCase().includes(search) ||
+      faq.answer.toLowerCase().includes(search)
+    );
+  });
 
   return (
     <PublicLayout>
@@ -31,6 +42,18 @@ function FAQPage() {
               <h1>
                 FAQs
               </h1>
+
+              <div className={styles.searchWrapper}>
+                <input
+                  type="text"
+                  placeholder="Search FAQs..."
+                  value={searchTerm}
+                  onChange={(event) =>
+                    setSearchTerm(event.target.value)
+                  }
+                  className={styles.searchInput}
+                />
+              </div>
             </div>
           </Reveal>
         </div>
@@ -39,7 +62,7 @@ function FAQPage() {
       <section className={styles.faqSection}>
         <div className="container-app">
           <div className={styles.faqList}>
-            {faqData.map((faq, index) => {
+            {filteredFAQs.map((faq, index) => {
               const isOpen = openId === faq.id;
 
               return (
