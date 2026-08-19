@@ -1,17 +1,32 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import booking from "./routes/booking.js";
 import meeting from "./routes/meeting.js";
+import auth from "./routes/auth.js";
+import contact from "./routes/contact.js";
+import admin from "./routes/admin.js";
 
 const PORT = process.env.PORT || 5050;
+const APP_BASE_URL = process.env.APP_BASE_URL || "http://localhost:5173";
 const app = express();
 
-app.use(cors());
+
+app.use(
+    cors({
+        origin: APP_BASE_URL,
+        credentials: true,
+    }),
+);
+app.use(cookieParser());
 app.use(express.json());
 
 app.use("/api/bookings", booking);
 app.use("/api/meetings", meeting);
+app.use("/api/auth", auth);
+app.use("/api/contact", contact)
+app.use("/api/admin", admin)
 
 // start the Express server
 app.listen(PORT, () => {

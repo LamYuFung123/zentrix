@@ -61,7 +61,7 @@ function Navbar() {
           >
             Home
           </NavLink>
-
+          {/* 
           <a
             href=""
             className={styles.navLink}
@@ -85,7 +85,7 @@ function Navbar() {
           >
             About
           </a>
-
+          */}
           <NavLink
             to="/meeting-notes"
             onClick={closeMenu}
@@ -121,6 +121,14 @@ function Navbar() {
           >
             FAQ
           </NavLink>
+
+          <a
+            href="/admin/login"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            Staff Login
+          </a>
 
           <Link
             to="/book"

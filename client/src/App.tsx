@@ -7,6 +7,9 @@ import MeetingNoteDetailPage from "./pages/MeetingNoteDetailPage";
 import ContactPage from "./pages/ContactPage";
 import ManageBookingPage from "./pages/ManageBookingPage";
 import FAQPage from "./pages/FAQPage";
+import AdminLoginPage from "./pages/AdminLoginPage";
+import AdminVerifyPage from "./pages/AdminVerifyPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 
 function App() {
   return (
@@ -50,6 +53,9 @@ function App() {
         path="*"
         element={<HomePage />}
       />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin/verify" element={<AdminVerifyPage />} />
+      <Route path="/admin" element={<AdminDashboardPage />} />
     </Routes>
   );
 }

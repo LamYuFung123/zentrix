@@ -318,6 +318,13 @@
 
 /* FORM */
 
+.formError {
+  margin: 0 0 var(--space-4);
+
+  color: #ffb4b4;
+  font-size: var(--font-size-sm);
+}
+
 .formCard {
   padding: clamp(2rem, 5vw, 3.5rem);
 

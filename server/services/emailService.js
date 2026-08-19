@@ -357,3 +357,145 @@ export async function sendBusinessNotificationEmail(booking, manageToken) {
         }),
     });
 }
+
+export async function sendStaffLoginEmail(email, loginUrl, expiresInMinutes) {
+    return sendMail({
+        to: email,
+        subject: `${BUSINESS_NAME} — your login link`,
+        text:
+            `Click below to log in to the ${BUSINESS_NAME} staff dashboard.\n\n` +
+            `${loginUrl}\n\n` +
+            `This link expires in ${expiresInMinutes} minutes and can only be used once. ` +
+            `If you didn't request this, you can ignore this email.`,
+        html: `
+            <div style="background-color:${COLORS.pageBg}; padding:32px 16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" align="center" style="max-width:520px; margin:0 auto; background-color:#ffffff; border-radius:14px; overflow:hidden; border:1px solid ${COLORS.border};">
+                    <tr>
+                        <td style="background-color:${COLORS.brand}; padding:24px 32px;">
+                            <span style="font-family:${FONT_STACK}; font-size:18px; font-weight:700; color:#ffffff;">${BUSINESS_NAME}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:32px;">
+                            <h1 style="margin:0 0 12px; font-family:${FONT_STACK}; font-size:20px; font-weight:700; color:${COLORS.text};">
+                                Your login link
+                            </h1>
+                            <p style="margin:0 0 20px; font-family:${FONT_STACK}; font-size:14px; line-height:1.5; color:${COLORS.textMuted};">
+                                Click the button below to sign in to the staff dashboard. This link expires in ${expiresInMinutes} minutes and can only be used once.
+                            </p>
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="border-radius:8px; background-color:${COLORS.brand};">
+                                        <a
+                                            href="${loginUrl}"
+                                            style="display:inline-block; padding:13px 28px; font-family:${FONT_STACK}; font-size:14px; font-weight:600; color:#ffffff; text-decoration:none;"
+                                        >
+                                            Log in
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:20px 0 0; font-family:${FONT_STACK}; font-size:12px; color:${COLORS.textMuted};">
+                                If you didn't request this, you can safely ignore this email.
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px 32px; background-color:${COLORS.surfaceMuted}; border-top:1px solid ${COLORS.border};">
+                            <p style="margin:0; font-family:${FONT_STACK}; font-size:12px; color:${COLORS.textMuted};">
+                                ${BUSINESS_NAME} · This is an automated message.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        `,
+    });
+}
+// ---- Contact-form emails -------------------------------------------------
+
+export async function sendContactNotificationEmail(contactMessage) {
+    const businessEmail = process.env.SMTP_USER;
+
+    if (!businessEmail) {
+        if (!warnedBusinessEmailNotConfigured) {
+            console.warn(
+                "SMTP_USER is not set in server/.env — skipping the new-enquiry notification email.",
+            );
+            warnedBusinessEmailNotConfigured = true;
+        }
+
+        return { sent: false };
+    }
+
+    const fullName = `${contactMessage.firstName} ${contactMessage.surname}`;
+
+    const detailRows = [
+        { label: "Name", value: fullName, strong: true },
+        { label: "Email", value: contactMessage.email },
+    ];
+
+    if (contactMessage.phone) {
+        detailRows.push({ label: "Phone", value: contactMessage.phone });
+    }
+
+    if (contactMessage.referral) {
+        detailRows.push({ label: "Found us via", value: contactMessage.referral });
+    }
+
+    const messageBlock = `
+        <p style="margin:16px 0 0; font-family:${FONT_STACK}; font-size:14px; line-height:1.5; color:${COLORS.text}; white-space:pre-wrap;">
+            ${contactMessage.message}
+        </p>
+    `;
+
+    return sendMail({
+        to: businessEmail,
+        subject: `New contact form enquiry — ${fullName}`,
+        text:
+            `New enquiry received via the contact form.\n\n` +
+            `Name: ${fullName}\n` +
+            `Email: ${contactMessage.email}\n` +
+            (contactMessage.phone ? `Phone: ${contactMessage.phone}\n` : "") +
+            (contactMessage.referral
+                ? `Found us via: ${contactMessage.referral}\n`
+                : "") +
+            `\nMessage:\n${contactMessage.message}\n`,
+        html: renderEmail({
+            heading: "New contact form enquiry",
+            introText: "Someone just submitted the contact form on the website.",
+            bodyHtml: renderDetailCard(detailRows) + messageBlock,
+            ctaLabel: "Reply by email",
+            ctaUrl: `mailto:${contactMessage.email}`,
+        }),
+    });
+}
+
+export async function sendContactAcknowledgementEmail(contactMessage) {
+    return sendMail({
+        to: contactMessage.email,
+        subject: `We've received your message — ${BUSINESS_NAME}`,
+        text:
+            `Hi ${contactMessage.firstName},\n\n` +
+            `Thanks for getting in touch — we've received your message and will be in ` +
+            `touch soon.\n\n` +
+            `Your message:\n${contactMessage.message}\n\n` +
+            `In the meantime, you're welcome to book a time directly: ${getBookingUrl()}\n\n` +
+            `— ${BUSINESS_NAME}`,
+        html: renderEmail({
+            heading: "Thanks for reaching out",
+            introText: `Hi ${contactMessage.firstName}, we've received your message and will be in touch soon.`,
+            bodyHtml: `
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${COLORS.brandLight}; border-radius:10px; margin:20px 0;">
+                    <tr>
+                        <td style="padding:16px 20px; font-family:${FONT_STACK}; font-size:14px; line-height:1.5; color:${COLORS.text}; white-space:pre-wrap;">
+                            ${contactMessage.message}
+                        </td>
+                    </tr>
+                </table>
+            `,
+            ctaLabel: "Book a meeting instead",
+            ctaUrl: getBookingUrl(),
+        }),
+    });
+}
