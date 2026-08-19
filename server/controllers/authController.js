@@ -38,9 +38,6 @@ export async function requestLogin(req, res) {
         return res.status(400).json({ error: "email is required" });
     }
 
-    // Always respond the same way regardless of whether the email is on the
-    // staff list (or the lookup itself fails), so this endpoint can't be
-    // used to enumerate staff emails or reveal DB state.
     const genericResponse = {
         message:
             "If that email is on our staff list, we've sent a login link. It expires in 15 minutes.",

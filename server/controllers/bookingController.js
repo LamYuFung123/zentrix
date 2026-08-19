@@ -10,6 +10,8 @@ import {
     verifyManageToken,
 } from "../utils/manageToken.js"
 
+import { isStaffEmail } from "../models/broker.js";
+
 import {
     sendBusinessNotificationEmail,
     sendBookingCancelledEmail,
@@ -23,8 +25,6 @@ const SLOT_DURATION_MINUTES = 30;
 const BUSINESS_DAY_START_MINUTES = 9 * 60; // 9:00 AM
 const BUSINESS_DAY_END_MINUTES = 17 * 60; // 5:00 PM
 const MELBOURNE_TIME_ZONE = "Australia/Melbourne";
-
-const DEFAULT_BROKER_ID = "default";
 
 function getMelbourneNow() {
     const parts = new Intl.DateTimeFormat("en-AU", {
@@ -123,12 +123,26 @@ function createAllSlots() {
     return slots;
 }
 
-function getBrokerId(value) {
-    if (typeof value === "string" && value.trim()) {
-        return value.trim();
+async function requirePrimaryBroker(res, action) {
+    const email = String(process.env.PRIMARY_BROKER_EMAIL || "")
+        .trim()
+        .toLowerCase();
+
+    if (!email || !(await isStaffEmail(email))) {
+        console.error(
+            `PRIMARY_BROKER_EMAIL is not set to an active broker — unable to ${action}. ` +
+            "Set PRIMARY_BROKER_EMAIL in server/.env to a broker's email " +
+            "(add one first with: node server/scripts/manageBrokers.js add <email>).",
+        );
+
+        res.status(500).json({
+            error: "Booking is not available right now. Please contact us directly.",
+        });
+
+        return null;
     }
 
-    return DEFAULT_BROKER_ID;
+    return { email };
 }
 
 function validateBookingInput(body) {
@@ -199,12 +213,17 @@ export async function getAvailability(req, res) {
     }
 
     try {
-        const brokerId = getBrokerId(req.query.brokerId);
+        const primaryBroker = await requirePrimaryBroker(
+            res,
+            "load availability",
+        );
+
+        if (!primaryBroker) return;
 
         const confirmedBookings = await getBookingsCollection()
             .find(
                 {
-                    brokerId,
+                    brokerId: primaryBroker.email,
                     bookingDate: date,
                     status: "confirmed",
                 },
@@ -260,6 +279,13 @@ export async function createBooking(req, res) {
     }
 
     try {
+        const primaryBroker = await requirePrimaryBroker(
+            res,
+            "create a booking",
+        );
+
+        if (!primaryBroker) return;
+
         await getBookingIndexes();
 
         const { date, time, meetingType, note, client } = req.body;
@@ -271,7 +297,7 @@ export async function createBooking(req, res) {
         const startMinutes = timeToMinutes(time);
 
         const booking = {
-            brokerId: getBrokerId(req.body.brokerId),
+            brokerId: primaryBroker.email,
             clientId: savedClient._id,
             bookingDate: date,
             startTime: time,
@@ -579,11 +605,14 @@ export async function cancelBooking(req, res) {
 }
 
 // ---- Staff-facing (admin dashboard) endpoints ----------------------------
+//
+// Scoped to req.staffEmail (set by requireStaffAuth) so a broker only ever
+// sees or modifies their own bookings — not every booking in the system.
 
 export async function listBookingsForAdmin(req, res) {
     try {
         const bookings = await getBookingsCollection()
-            .find({})
+            .find({ brokerId: req.staffEmail })
             .sort({ bookingDate: 1, startTime: 1 })
             .toArray();
 
@@ -617,7 +646,10 @@ export async function adminRescheduleBooking(req, res) {
             _id: new ObjectId(id),
         });
 
-        if (!booking) {
+        // Returning 404 (not 403) for a booking that exists but belongs to
+        // a different broker avoids confirming its existence to someone
+        // who shouldn't be able to see it in the first place.
+        if (!booking || booking.brokerId !== req.staffEmail) {
             return res.status(404).json({ error: "Booking not found" });
         }
 
@@ -656,7 +688,7 @@ export async function adminCancelBooking(req, res) {
             _id: new ObjectId(id),
         });
 
-        if (!booking) {
+        if (!booking || booking.brokerId !== req.staffEmail) {
             return res.status(404).json({ error: "Booking not found" });
         }
 

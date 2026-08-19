@@ -18,7 +18,7 @@ export async function getBrokerIndexes() {
 // Returns true if the given email belongs to an active broker allowed to
 // log in to the staff dashboard. This is the single source of truth for
 // "who counts as staff" — used by the login flow and by requireStaffAuth,
-// so revoking access here takes effect immediately (no server restart).
+// so revoking access here takes effect immediately.
 export async function isStaffEmail(email) {
     const normalized = String(email || "").trim().toLowerCase();
 

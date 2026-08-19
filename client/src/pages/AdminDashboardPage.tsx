@@ -24,6 +24,19 @@ function formatMeetingType(meetingType: Booking["meetingType"]) {
     return meetingType === "zoom" ? "Zoom video call" : "Phone call";
 }
 
+function formatClientLine(booking: Booking) {
+    const client = booking.client;
+
+    if (!client) return "Client details unavailable";
+
+    const name =
+        [client.first_name, client.last_name].filter(Boolean).join(" ") ||
+        "Unnamed client";
+    const contact = [client.email, client.phone].filter(Boolean).join(" · ");
+
+    return contact ? `${name} · ${contact}` : name;
+}
+
 function formatWhen(booking: Booking) {
     const date = new Date(`${booking.bookingDate}T00:00:00`);
 
@@ -254,16 +267,13 @@ function AdminDashboardPage() {
                                         <div className={styles.rowInfo}>
                                             <h3>{formatWhen(booking)}</h3>
                                             <p>{formatMeetingType(booking.meetingType)}</p>
-                                            <p>
-                                                {booking.client.first_name} {booking.client.last_name}{" "}
-                                                · {booking.client.email} · {booking.client.phone}
-                                            </p>
+                                            <p>{formatClientLine(booking)}</p>
                                         </div>
 
                                         <span
                                             className={`${styles.badge} ${booking.status === "confirmed"
-                                                    ? styles.badgeConfirmed
-                                                    : styles.badgeCancelled
+                                                ? styles.badgeConfirmed
+                                                : styles.badgeCancelled
                                                 }`}
                                         >
                                             {booking.status === "confirmed"

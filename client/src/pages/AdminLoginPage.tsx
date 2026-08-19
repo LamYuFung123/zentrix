@@ -39,7 +39,7 @@ function AdminLoginPage() {
                     {status === "sent" ? (
                         <p className={styles.state}>
                             If that email is on our staff list, we've sent a login link.
-                            Check your inbox — it expires in 15 minutes.
+                            Check your inbox - it expires in 15 minutes.
                         </p>
                     ) : (
                         <form onSubmit={handleSubmit} className={styles.form}>
