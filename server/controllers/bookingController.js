@@ -11,6 +11,7 @@ import {
 } from "../utils/manageToken.js"
 
 import {
+    sendBusinessNotificationEmail,
     sendBookingCancelledEmail,
     sendBookingConfirmationEmail,
     sendBookingRescheduledEmail,
@@ -301,6 +302,15 @@ export async function createBooking(req, res) {
                         error,
                     ),
             );
+
+            sendBusinessNotificationEmail(savedBooking, manageToken).catch(
+                (error) =>
+                    console.error(
+                        "Unable to send business notification email:",
+                        error,
+                    ),
+            );
+
         } catch (error) {
             console.error(
                 "Unable to prepare booking confirmation email:",
