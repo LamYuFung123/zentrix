@@ -59,7 +59,7 @@ function Navbar() {
           >
             Home
           </NavLink>
-
+          {/* 
           <a
             href=""
             className={styles.navLink}
@@ -83,7 +83,7 @@ function Navbar() {
           >
             About
           </a>
-
+          */}
           <a
             href="/contact-us"
             className={styles.navLink}

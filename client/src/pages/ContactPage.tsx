@@ -1,20 +1,53 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import PublicLayout from "../layouts/PublicLayout";
 import Button from "../components/ui/Button/Button";
+
+import { submitContactMessage } from "../lib/contactApi";
 
 import styles from "./ContactPage.module.css";
 
 function ConversationIcon() { //From https://flowbite.com/icons/
   return (
     <svg className="w-8 h-8 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17h6l3 3v-3h2V9h-2M4 4h11v8H9l-3 3v-3H4V4Z"/>
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17h6l3 3v-3h2V9h-2M4 4h11v8H9l-3 3v-3H4V4Z" />
     </svg>
   );
 }
 
 function ContactPage() {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    setIsSubmitting(true);
+    setError("");
+    try {
+      await submitContactMessage({
+        firstName: String(data.get("firstName") || ""),
+        surname: String(data.get("surname") || ""),
+        email: String(data.get("email") || ""),
+        phone: String(data.get("phone") || ""),
+        message: String(data.get("message") || ""),
+        referral: String(data.get("referral") || ""),
+      });
+
+      form.reset();
+      alert(
+        "Thanks — we've received your message and will be in touch soon. " +
+        "Check your email for a confirmation.",
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to send your message. Please try again or call us directly.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -268,8 +301,10 @@ function ContactPage() {
               Conditions and Privacy Policy.
             </p>
 
-            <Button type="submit">
-              Send message
+            {error && <p className={styles.formError}>{error}</p>}
+
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Sending…" : "Send message"}
             </Button>
           </form>
         </div>
