@@ -1,6 +1,6 @@
 import { toApiDate, type Booking } from "./bookingApi";
 
-const ADMIN_API_BASE_URL = "http://localhost:5050/api/admin";
+const ADMIN_API_BASE_URL = "/api/admin";
 
 export interface ContactMessage {
   _id: string;

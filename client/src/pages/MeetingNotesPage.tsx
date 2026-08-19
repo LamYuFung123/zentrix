@@ -45,7 +45,7 @@ function MeetingNotesPage() {
     async function loadMeetings() {
       try {
         const response = await fetch(
-          "http://localhost:5050/api/meetings",
+          "/api/meetings",
           { credentials: "include" },
         );
 

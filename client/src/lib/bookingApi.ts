@@ -1,4 +1,4 @@
-export const API_BASE_URL = "http://localhost:5050/api/bookings";
+export const API_BASE_URL = "/api/bookings";
 
 export interface BookingClient {
   first_name: string;

@@ -114,7 +114,7 @@ function MeetingNoteDetailPage() {
     async function loadMeeting() {
       try {
         const response = await fetch(
-          `http://localhost:5050/api/meetings/${id}`,
+          `/api/meetings/${id}`,
           { credentials: "include" }
         );
 
@@ -201,7 +201,7 @@ function MeetingNoteDetailPage() {
       setSavingTranscript(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
+        `/api/meetings/${meeting._id}/transcript`,
         {
           method: "PUT",
           credentials: "include",
@@ -259,7 +259,7 @@ function MeetingNoteDetailPage() {
       setDeletingTranscript(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
+        `/api/meetings/${meeting._id}/transcript`,
         {
           method: "DELETE",
           credentials: "include",
@@ -362,7 +362,7 @@ function MeetingNoteDetailPage() {
       setSavingSummary(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/summary`,
+        `/api/meetings/${meeting._id}/summary`,
         {
           method: "PUT",
           credentials: "include",
@@ -446,7 +446,7 @@ function MeetingNoteDetailPage() {
       setDeletingSummary(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/summary`,
+        `/api/meetings/${meeting._id}/summary`,
         {
           method: "DELETE",
           credentials: "include",

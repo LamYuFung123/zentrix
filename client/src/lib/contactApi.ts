@@ -1,4 +1,4 @@
-const CONTACT_API_URL = "http://localhost:5050/api/contact";
+const CONTACT_API_URL = "/api/contact";
 
 export interface ContactSubmission {
   firstName: string;
