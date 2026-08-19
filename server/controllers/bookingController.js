@@ -3,6 +3,19 @@ import {
     getBookingsCollection
 } from "../models/booking.js"
 
+import { ObjectId } from "mongodb";
+
+import {
+    signManageToken,
+    verifyManageToken,
+} from "../utils/manageToken.js"
+
+import {
+    sendBookingCancelledEmail,
+    sendBookingConfirmationEmail,
+    sendBookingRescheduledEmail,
+} from "../services/emailService.js";
+
 import clientController from "./clientController.js";
 
 const SLOT_DURATION_MINUTES = 30;
@@ -129,6 +142,8 @@ function validateBookingInput(body) {
         errors.push(
             "time must be an available 30-minute business-hours slot",
         );
+    } else if (isValidBookingDate(date) && isPastSlot(date, time)) {
+        errors.push("time must be in the future");
     }
 
     if (!["zoom", "phone"].includes(meetingType)) {
@@ -271,11 +286,30 @@ export async function createBooking(req, res) {
             booking,
         );
 
+        const savedBooking = {
+            ...booking,
+            _id: result.insertedId,
+        };
+
+        try {
+            const manageToken = signManageToken(result.insertedId);
+
+            sendBookingConfirmationEmail(savedBooking, manageToken).catch(
+                (error) =>
+                    console.error(
+                        "Unable to send booking confirmation email:",
+                        error,
+                    ),
+            );
+        } catch (error) {
+            console.error(
+                "Unable to prepare booking confirmation email:",
+                error,
+            );
+        }
+
         return res.status(201).json({
-            booking: {
-                ...booking,
-                _id: result.insertedId,
-            },
+            booking: savedBooking,
         });
     } catch (error) {
         if (error?.code === 11000) {
@@ -289,6 +323,209 @@ export async function createBooking(req, res) {
 
         return res.status(500).json({
             error: "Unable to create booking",
+        });
+    }
+}
+
+// Resolves a manage-booking token to the confirmed booking it refers to,
+// or null if the token is invalid/expired or the booking can no longer be
+// managed (not found).
+async function resolveManageableBooking(token) {
+    const bookingId = verifyManageToken(token);
+
+    if (!bookingId || !ObjectId.isValid(bookingId)) {
+        return null;
+    }
+
+    const booking = await getBookingsCollection().findOne({
+        _id: new ObjectId(bookingId),
+    });
+
+    if (!booking) {
+        return null;
+    }
+
+    return booking;
+}
+
+export async function getBookingByToken(req, res) {
+    try {
+        const booking = await resolveManageableBooking(req.params.token);
+
+        if (!booking) {
+            return res.status(404).json({
+                error: "This booking link is invalid or has expired.",
+            });
+        }
+
+        return res.json({ booking });
+    } catch (error) {
+        console.error("Unable to load booking:", error);
+
+        return res.status(500).json({
+            error: "Unable to load booking",
+        });
+    }
+}
+
+export async function rescheduleBooking(req, res) {
+    const { date, time } = req.body;
+
+    if (!isValidBookingDate(date)) {
+        return res.status(400).json({
+            error: "date must be a valid YYYY-MM-DD value",
+        });
+    }
+
+    if (!isBookableSlot(time)) {
+        return res.status(400).json({
+            error: "time must be an available 30-minute business-hours slot",
+        });
+    }
+
+    if (isPastSlot(date, time)) {
+        return res.status(400).json({
+            error: "time must be in the future",
+        });
+    }
+
+    try {
+        const booking = await resolveManageableBooking(req.params.token);
+
+        if (!booking) {
+            return res.status(404).json({
+                error: "This booking link is invalid or has expired.",
+            });
+        }
+
+        if (booking.status !== "confirmed") {
+            return res.status(409).json({
+                error: "This booking has already been cancelled.",
+            });
+        }
+
+        await getBookingIndexes();
+
+        const startMinutes = timeToMinutes(time);
+        const previous = {
+            bookingDate: booking.bookingDate,
+            startTime: booking.startTime,
+            timeZone: booking.timeZone,
+        };
+
+        const updateResult = await getBookingsCollection().updateOne(
+            { _id: booking._id, status: "confirmed" },
+            {
+                $set: {
+                    bookingDate: date,
+                    startTime: time,
+                    endTime: minutesToTime(
+                        startMinutes + SLOT_DURATION_MINUTES,
+                    ),
+                    updatedAt: new Date(),
+                },
+            },
+        );
+
+        if (updateResult.matchedCount === 0) {
+            return res.status(409).json({
+                error: "This booking has already been cancelled.",
+            });
+        }
+
+        const updatedBooking = {
+            ...booking,
+            bookingDate: date,
+            startTime: time,
+            endTime: minutesToTime(startMinutes + SLOT_DURATION_MINUTES),
+        };
+
+        // As with creation: the reschedule already succeeded, so a problem
+        // signing the manage link or sending the email must not fail the
+        // request — log and move on instead.
+        try {
+            const manageToken = signManageToken(booking._id);
+
+            sendBookingRescheduledEmail(
+                updatedBooking,
+                manageToken,
+                previous,
+            ).catch((error) =>
+                console.error(
+                    "Unable to send booking rescheduled email:",
+                    error,
+                ),
+            );
+        } catch (error) {
+            console.error(
+                "Unable to prepare booking rescheduled email:",
+                error,
+            );
+        }
+
+        return res.json({ booking: updatedBooking });
+    } catch (error) {
+        if (error?.code === 11000) {
+            return res.status(409).json({
+                error:
+                    "This time slot has just been booked. Please choose another time.",
+            });
+        }
+
+        console.error("Unable to reschedule booking:", error);
+
+        return res.status(500).json({
+            error: "Unable to reschedule booking",
+        });
+    }
+}
+
+export async function cancelBooking(req, res) {
+    try {
+        const booking = await resolveManageableBooking(req.params.token);
+
+        if (!booking) {
+            return res.status(404).json({
+                error: "This booking link is invalid or has expired.",
+            });
+        }
+
+        if (booking.status !== "confirmed") {
+            return res.json({ booking });
+        }
+
+        const updateResult = await getBookingsCollection().updateOne(
+            { _id: booking._id, status: "confirmed" },
+            {
+                $set: {
+                    status: "cancelled",
+                    cancelledAt: new Date(),
+                    updatedAt: new Date(),
+                },
+            },
+        );
+
+        if (updateResult.matchedCount === 0) {
+            return res.status(409).json({
+                error: "This booking has already been cancelled.",
+            });
+        }
+
+        const cancelledBooking = { ...booking, status: "cancelled" };
+
+        sendBookingCancelledEmail(cancelledBooking).catch((error) =>
+            console.error(
+                "Unable to send booking cancelled email:",
+                error,
+            ),
+        );
+
+        return res.json({ booking: cancelledBooking });
+    } catch (error) {
+        console.error("Unable to cancel booking:", error);
+
+        return res.status(500).json({
+            error: "Unable to cancel booking",
         });
     }
 }

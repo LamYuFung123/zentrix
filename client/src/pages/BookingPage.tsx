@@ -8,16 +8,9 @@ import MeetingTypeSelector from "../components/booking/MeetingTypeSelector";
 import type { MeetingType } from "../components/booking/MeetingTypeSelector";
 import BookingDetailsForm from "../components/booking/BookingDetailsForm";
 
+import { fetchAvailability, isPastSlot } from "../lib/bookingApi";
+
 import styles from "./BookingPage.module.css";
-
-function toApiDate(date: Date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-
-}
 
 function BookingPage() {
     const [meetingType, setMeetingType] =
@@ -48,23 +41,21 @@ function BookingPage() {
         const controller = new AbortController();
 
         async function loadAvailability() {
-            const response = await fetch(
-                `http://localhost:5050/api/bookings/availability?date=${toApiDate(selectedDate)}`,
-                { signal: controller.signal },
+            const data = await fetchAvailability(
+                selectedDate,
+                controller.signal
             );
 
-            const data = await response.json();
+            const upcoming = data.slots.filter(
+                (time) => !isPastSlot(selectedDate, time),
+            );
 
-            if (!response.ok) {
-                throw new Error(data.error || "Unable to load availability");
-            }
-
-            setAvailableTimes(data.slots);
+            setAvailableTimes(upcoming);
 
             setSelectedTime((current) =>
                 data.slots.includes(current)
                     ? current
-                    : data.slots[0] || "",
+                    : upcoming[0] || "",
             );
         }
 

@@ -4,6 +4,7 @@ import Input from "../ui/Input/Input";
 import Button from "../ui/Button/Button";
 
 import type { MeetingType } from "./MeetingTypeSelector";
+import { createBooking } from "../../lib/bookingApi";
 
 import styles from "./BookingDetailsForm.module.css";
 
@@ -11,14 +12,6 @@ interface BookingDetailsFormProps {
   meetingType: MeetingType;
   date: Date;
   time: string;
-}
-
-function toApiDate(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
 }
 
 function BookingDetailsForm({
@@ -36,38 +29,19 @@ function BookingDetailsForm({
     event.preventDefault();
 
     try {
-      const response = await fetch(
-        "http://localhost:5050/api/bookings",
+      const data = await createBooking(
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+          date,
+          time,
+          meetingType,
+          note,
+          client: {
+            first_name,
+            last_name,
+            email,
+            phone,
           },
-          body: JSON.stringify({
-            date: toApiDate(date),
-            time,
-            meetingType,
-            note,
-            client: {
-              first_name,
-              last_name,
-              email,
-              phone,
-            },
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const message =
-          data.details?.join("\n") ||
-          data.error ||
-          "Unable to create booking";
-
-        throw new Error(message);
-      }
+        });
 
       console.log("Booking created:", data.booking);
       alert("Your booking has been confirmed.");
