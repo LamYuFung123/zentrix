@@ -69,6 +69,8 @@ function FAQPage() {
                   className={styles.searchInput}
                 />
 
+                <span className={styles.searchIcon} aria-hidden="true">🔎</span>
+
                 {searchTerm.trim() !== "" && (
                   <div className={styles.searchResults}>
                     {searchResults.length > 0 ? (
