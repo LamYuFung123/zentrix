@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 
 import HomePage from "./pages/HomePage";
 import BookingPage from "./pages/BookingPage";
+import ContactPage from "./pages/ContactPage";
 import ManageBookingPage from "./pages/ManageBookingPage";
 import FAQPage from "./pages/FAQPage";
 
@@ -10,6 +11,8 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/book" element={<BookingPage />} />
+      <Route path="/contact-us" element={<ContactPage />} />
+      <Route path="*" element={<HomePage />} />
       <Route path="/manage-booking" element={<ManageBookingPage />} />
       <Route path="/faq" element={<FAQPage />} />
     </Routes>
