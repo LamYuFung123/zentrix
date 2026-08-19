@@ -8,23 +8,11 @@ import {
     getUsedLoginTokenIndexes,
     markLoginTokenUsed,
 } from "../models/usedLoginToken.js";
+import { isStaffEmail } from "../models/broker.js";
 import { sendStaffLoginEmail } from "../services/emailService.js";
 
 const SESSION_COOKIE_NAME = "admin_session";
 const SESSION_COOKIE_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12h, matches signSessionToken's expiry
-
-function getStaffEmails() {
-    return (process.env.STAFF_EMAILS || "")
-        .split(",")
-        .map((email) => email.trim().toLowerCase())
-        .filter(Boolean);
-}
-
-function isStaffEmail(email) {
-    return getStaffEmails().includes(
-        String(email || "").trim().toLowerCase(),
-    );
-}
 
 function getAppBaseUrl() {
     return (process.env.APP_BASE_URL || "http://localhost:5173").replace(
@@ -51,17 +39,18 @@ export async function requestLogin(req, res) {
     }
 
     // Always respond the same way regardless of whether the email is on the
-    // staff list, so this endpoint can't be used to enumerate staff emails.
+    // staff list (or the lookup itself fails), so this endpoint can't be
+    // used to enumerate staff emails or reveal DB state.
     const genericResponse = {
         message:
             "If that email is on our staff list, we've sent a login link. It expires in 15 minutes.",
     };
 
-    if (!isStaffEmail(email)) {
-        return res.json(genericResponse);
-    }
-
     try {
+        if (!(await isStaffEmail(email))) {
+            return res.json(genericResponse);
+        }
+
         const { token, expiresInMinutes } = signLoginLinkToken(email);
         const loginUrl = `${getAppBaseUrl()}/admin/verify?token=${token}`;
 
@@ -72,7 +61,7 @@ export async function requestLogin(req, res) {
 
         return res.json(genericResponse);
     } catch (error) {
-        console.error("Unable to prepare staff login email:", error);
+        console.error("Unable to process login request:", error);
 
         return res.json(genericResponse);
     }
@@ -83,13 +72,19 @@ export async function verifyLogin(req, res) {
 
     const payload = verifyLoginLinkToken(token);
 
-    if (!payload || !isStaffEmail(payload.email)) {
+    if (!payload) {
         return res.status(401).json({
             error: "This login link is invalid or has expired.",
         });
     }
 
     try {
+        if (!(await isStaffEmail(payload.email))) {
+            return res.status(401).json({
+                error: "This login link is invalid or has expired.",
+            });
+        }
+
         await getUsedLoginTokenIndexes();
 
         // Login links are single-use: the jti is recorded the first time
@@ -120,11 +115,21 @@ export async function getSession(req, res) {
     const token = req.cookies?.[SESSION_COOKIE_NAME];
     const payload = token ? verifySessionToken(token) : null;
 
-    if (!payload || !isStaffEmail(payload.email)) {
+    if (!payload) {
         return res.status(401).json({ error: "Not logged in" });
     }
 
-    return res.json({ email: payload.email });
+    try {
+        if (!(await isStaffEmail(payload.email))) {
+            return res.status(401).json({ error: "Not logged in" });
+        }
+
+        return res.json({ email: payload.email });
+    } catch (error) {
+        console.error("Unable to verify session:", error);
+
+        return res.status(500).json({ error: "Unable to verify session" });
+    }
 }
 
 export async function logout(req, res) {

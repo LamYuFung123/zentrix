@@ -99,6 +99,22 @@ function Navbar() {
           >
             FAQ
           </a>
+
+          <a
+            href="/faq"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            FAQ
+          </a>
+
+          <a
+            href="/admin/login"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            Staff Login
+          </a>
           
           <Link
             to="/book"
