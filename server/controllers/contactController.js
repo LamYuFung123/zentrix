@@ -1,4 +1,8 @@
 import {
+    getContactMessageIndexes,
+    getContactMessagesCollection,
+} from "../models/contactMessage.js";
+import {
     sendContactAcknowledgementEmail,
     sendContactNotificationEmail,
 } from "../services/emailService.js";
@@ -25,38 +29,71 @@ export async function submitContactMessage(req, res) {
         });
     }
 
-    const { firstName, surname, email, phone, message, referral } = req.body;
-
-    const contactMessage = {
-        firstName: firstName.trim(),
-        surname: surname.trim(),
-        email: email.trim(),
-        phone: phone?.trim() || "",
-        message: message.trim(),
-        referral: referral?.trim() || "",
-    };
-
     try {
-        const [notification, acknowledgement] = await Promise.all([
-            sendContactNotificationEmail(contactMessage),
-            sendContactAcknowledgementEmail(contactMessage),
-        ]);
+        await getContactMessageIndexes();
 
-        if (!notification.sent && !acknowledgement.sent) {
+        const { firstName, surname, email, phone, message, referral } =
+            req.body;
+
+        const contactMessage = {
+            firstName: firstName.trim(),
+            surname: surname.trim(),
+            email: email.trim(),
+            phone: phone?.trim() || "",
+            message: message.trim(),
+            referral: referral?.trim() || "",
+            createdAt: new Date(),
+        };
+
+        const result = await getContactMessagesCollection().insertOne(
+            contactMessage,
+        );
+
+        const savedMessage = {
+            ...contactMessage,
+            _id: result.insertedId,
+        };
+
+        // The message is already saved at this point, so a problem sending
+        // either email must never turn into a failed request — log and
+        // move on instead, same as booking creation.
+        sendContactNotificationEmail(savedMessage).catch((error) =>
             console.error(
-                "Unable to send contact form emails (SMTP not configured or both sends failed).",
-            );
+                "Unable to send contact notification email:",
+                error,
+            ),
+        );
 
-            return res.status(502).json({
-                error:
-                    "Unable to send your message right now. Please try again or call us directly.",
-            });
-        }
+        sendContactAcknowledgementEmail(savedMessage).catch((error) =>
+            console.error(
+                "Unable to send contact acknowledgement email:",
+                error,
+            ),
+        );
 
-        return res.status(201).json({ message: contactMessage });
+        return res.status(201).json({ message: savedMessage });
     } catch (error) {
-        console.error("Unable to send contact form emails:", error);
+        console.error("Unable to save contact message:", error);
 
-        return res.status(500).json({ error: "Unable to send your message" });
+        return res.status(500).json({
+            error: "Unable to send your message",
+        });
+    }
+}
+
+export async function listContactMessagesForAdmin(req, res) {
+    try {
+        const messages = await getContactMessagesCollection()
+            .find({})
+            .sort({ createdAt: -1 })
+            .toArray();
+
+        return res.json({ messages });
+    } catch (error) {
+        console.error("Unable to load contact messages:", error);
+
+        return res.status(500).json({
+            error: "Unable to load contact messages",
+        });
     }
 }
