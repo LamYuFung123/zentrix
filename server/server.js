@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
@@ -7,6 +8,7 @@ import meeting from "./routes/meeting.js";
 import auth from "./routes/auth.js";
 import contact from "./routes/contact.js";
 import admin from "./routes/admin.js";
+import client from "./routes/client.js"
 
 const PORT = process.env.PORT || 5050;
 const APP_BASE_URL = process.env.APP_BASE_URL || "http://localhost:5173";
@@ -27,6 +29,7 @@ app.use("/api/meetings", meeting);
 app.use("/api/auth", auth);
 app.use("/api/contact", contact)
 app.use("/api/admin", admin)
+app.use("/api/clients", client)
 
 // start the Express server
 app.listen(PORT, () => {

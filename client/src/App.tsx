@@ -10,6 +10,8 @@ import FAQPage from "./pages/FAQPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminVerifyPage from "./pages/AdminVerifyPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import EmailPage from "./pages/EmailPage";
+import TestPage from "./pages/test";
 
 function App() {
   return (
@@ -56,6 +58,8 @@ function App() {
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/admin/verify" element={<AdminVerifyPage />} />
       <Route path="/admin" element={<AdminDashboardPage />} />
+      <Route path="/email" element={<EmailPage />} />
+      <Route path="/test" element={<TestPage />} />
     </Routes>
   );
 }

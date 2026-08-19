@@ -275,7 +275,8 @@ export async function sendBookingRescheduledEmail(
     });
 }
 
-export async function sendBookingCancelledEmail(booking) {
+export async function sendTemplatedEmail(client, title, content) {
+    const name = client.first_name + client.last_name;
     const when = formatDateTime(booking);
 
     const detailCard = renderDetailCard([
@@ -284,20 +285,11 @@ export async function sendBookingCancelledEmail(booking) {
     ]);
 
     return sendMail({
-        to: booking.client.email,
-        subject: `Booking cancelled — ${when}`,
+        to: client.email,
+        subject: `${title}`,
         text:
-            `Hi ${booking.client.first_name},\n\n` +
-            `Your booking for ${when} has been cancelled.\n\n` +
-            `If this wasn't you, or you'd like to book a new time, please get in touch.\n\n` +
-            `— ${BUSINESS_NAME}`,
-        html: renderEmail({
-            heading: "Booking cancelled",
-            introText: `Hi ${booking.client.first_name}, this booking has been cancelled.`,
-            bodyHtml: detailCard,
-            ctaLabel: "Book a new time",
-            ctaUrl: getBookingUrl(),
-        }),
+            `${content}`,
+        
     });
 }
 
