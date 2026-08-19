@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Navbar from "../components/layout/Navbar/Navbar";
 import styles from "./PublicLayout.module.css";
+import Footer from "../components/layout/Footer/Footer";
 
 interface PublicLayoutProps {
   children: ReactNode;

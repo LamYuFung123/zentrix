@@ -3,7 +3,6 @@ import { Route, Routes } from "react-router";
 import HomePage from "./pages/HomePage";
 import BookingPage from "./pages/BookingPage";
 import ContactPage from "./pages/ContactPage";
-import { R } from "@angular/cdk/keycodes";
 
 function App() {
   return (
