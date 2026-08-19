@@ -9,28 +9,17 @@ class ClientController {
 
         const clients = getClientsCollection();
 
-        const name = clientDetails.name.trim();
-        const email =
-            clientDetails.email?.trim().toLowerCase() || null;
-        const phone = clientDetails.phone?.trim() || null;
-
-        // Zoom uses email as the client identifier.
-        // Phone meetings use phone as the client identifier.
-        const lookup =
-            meetingType === "zoom"
-                ? { email }
-                : { phone };
-
-        let client = await clients.findOne(lookup);
+        const first_name = clientDetails.first_name.trim();
+        const last_name = clientDetails.last_name.trim();
+        const email = clientDetails.email.trim();
+        const phone = clientDetails.phone.trim();
+        let client = await clients.findOne({email});
 
         if (client) {
             await clients.updateOne(
                 { _id: client._id },
                 {
                     $set: {
-                        name,
-                        ...(email ? { email } : {}),
-                        ...(phone ? { phone } : {}),
                         updatedAt: new Date(),
                     },
                 },
@@ -40,9 +29,10 @@ class ClientController {
         }
 
         const newClient = {
-            name,
-            ...(email ? { email } : {}),
-            ...(phone ? { phone } : {}),
+            first_name,
+            last_name,
+            email,
+            phone,
             isActive: true,
             createdAt: new Date(),
             updatedAt: new Date(),

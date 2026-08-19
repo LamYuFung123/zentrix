@@ -61,21 +61,30 @@ function Navbar() {
           </NavLink>
 
           <a
-            href="/#services"
+            href=""
             className={styles.navLink}
             onClick={closeMenu}
           >
-            Services
+            Home Loans
           </a>
 
           <a
-            href="/#approach"
+            href=""
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            Other Loans
+          </a>
+
+          <a
+            href=""
             className={styles.navLink}
             onClick={closeMenu}
           >
             About
           </a>
 
+<<<<<<< HEAD
           <NavLink
             to="/meeting-notes"
             onClick={closeMenu}
@@ -88,6 +97,24 @@ function Navbar() {
             Meeting Notes
           </NavLink>
 
+=======
+          <a
+            href="/contact-us"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            Contact Us
+          </a>
+          
+          <a
+            href="/faq"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            FAQ
+          </a>
+          
+>>>>>>> origin/main
           <Link
             to="/book"
             className={styles.bookingLink}

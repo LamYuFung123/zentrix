@@ -4,6 +4,7 @@ import Input from "../ui/Input/Input";
 import Button from "../ui/Button/Button";
 
 import type { MeetingType } from "./MeetingTypeSelector";
+import { createBooking } from "../../lib/bookingApi";
 
 import styles from "./BookingDetailsForm.module.css";
 
@@ -13,59 +14,34 @@ interface BookingDetailsFormProps {
   time: string;
 }
 
-function toApiDate(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 function BookingDetailsForm({
   meetingType,
   date,
   time,
 }: BookingDetailsFormProps) {
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [first_name, setFName] = useState("");
+  const [last_name, setLName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
     try {
-      const response = await fetch(
-        "http://localhost:5050/api/bookings",
+      const data = await createBooking(
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+          date,
+          time,
+          meetingType,
+          note,
+          client: {
+            first_name,
+            last_name,
+            email,
+            phone,
           },
-          body: JSON.stringify({
-            date: toApiDate(date),
-            time,
-            meetingType,
-            client: {
-              name,
-              ...(meetingType === "zoom"
-                ? { email: contact }
-                : { phone: contact }),
-              note,
-            },
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const message =
-          data.details?.join("\n") ||
-          data.error ||
-          "Unable to create booking";
-
-        throw new Error(message);
-      }
+        });
 
       console.log("Booking created:", data.booking);
       alert("Your booking has been confirmed.");
@@ -87,32 +63,53 @@ function BookingDetailsForm({
       className={styles.form}
       onSubmit={handleSubmit}
     >
+      <div className={styles.name}>
+        <Input
+          label="First Name"
+          name="fName"
+          value={first_name}
+          onChange={(event) =>
+            setFName(event.target.value)
+          }
+          placeholder="John"
+          autoComplete="fName"
+          required
+        />
+
+        <Input
+          label="Last Name"
+          name="lName"
+          value={last_name}
+          onChange={(event) =>
+            setLName(event.target.value)
+          }
+          placeholder="Doe"
+          autoComplete="lName"
+          required
+        />
+      </div>
+
       <Input
-        label="Name"
-        name="name"
-        value={name}
+        label="Email"
+        name="email"
+        value={email}
         onChange={(event) =>
-          setName(event.target.value)
+          setEmail(event.target.value)
         }
-        placeholder="Your name"
-        autoComplete="name"
+        placeholder="name@email.com"
+        autoComplete="email"
         required
       />
 
       <Input
-        label={isZoom ? "Email" : "Mobile"}
-        name={isZoom ? "email" : "mobile"}
-        type={isZoom ? "email" : "tel"}
-        value={contact}
+        label="Mobile"
+        name="mobile"
+        value={phone}
         onChange={(event) =>
-          setContact(event.target.value)
+          setPhone(event.target.value)
         }
-        placeholder={
-          isZoom
-            ? "name@email.com"
-            : "04xx xxx xxx"
-        }
-        autoComplete={isZoom ? "email" : "tel"}
+        placeholder="04xx xxx xxx"
+        autoComplete="tel"
         required
       />
 
