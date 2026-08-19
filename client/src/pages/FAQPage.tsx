@@ -157,38 +157,6 @@ function FAQPage() {
           </div>
         </div>
       </section>
-
-      <section className={styles.cta}>
-        <div className="container-app">
-          <Reveal>
-            <div className={styles.ctaContent}>
-              <div>
-                <p className={styles.ctaLabel}>
-                  Still have a question?
-                </p>
-
-                <h2>
-                  Some things are easier
-                  <br />
-                  <span>to work through together.</span>
-                </h2>
-
-                <p className={styles.ctaText}>
-                  Book a conversation with Shelly to talk through
-                  your circumstances and what you would like help
-                  understanding.
-                </p>
-              </div>
-
-              <div className={styles.bookingButton}>
-                <Button onClick={goToBooking}>
-                  Book a meeting
-                </Button>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
     </PublicLayout>
   );
 }
