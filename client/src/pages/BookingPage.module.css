@@ -1,15 +1,9 @@
 .page {
-  --booking-navy: #0a2772;
-  --booking-blue: #43b0f1;
-  --booking-blue-hover: #2c9fdf;
-  --booking-background: #f6faff;
-  --booking-border: #d4e0f0;
-
-  min-height: calc(100vh - 128px);
+  min-height: calc(100dvh - 128px);
 
   padding: var(--space-7) 0 var(--space-8);
 
-  background-color: var(--booking-background);
+  background-color: var(--color-background);
 }
 
 .hero {
@@ -20,11 +14,10 @@
 .hero h1 {
   margin-bottom: var(--space-2);
 
-  color: #07162e;
+  color: var(--color-text);
 
-  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.2rem, 4vw, 3.2rem);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-semibold);
 
   letter-spacing: -0.02em;
 }
@@ -37,25 +30,27 @@
 }
 
 .bookingShell {
-  max-width: 1210px;
+  max-width: var(--container-width);
   margin-inline: auto;
 
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(390px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
 
   overflow: hidden;
 
-  background-color: #ffffff;
+  background-color: var(--color-surface);
 
-  border: 1px solid var(--booking-border);
-  border-radius: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 
-  box-shadow: 0 18px 50px rgba(28, 55, 90, 0.08);
+  box-shadow: var(--shadow-md);
 }
 
 .schedulePanel {
   min-height: 660px;
-  padding: 28px;
+  padding: var(--space-6);
 }
 
 .panelHeading,
@@ -75,7 +70,7 @@
 }
 
 .panelHeading h2 {
-  color: var(--booking-navy);
+  color: var(--color-brand);
 }
 
 .panelHeading p,
@@ -102,15 +97,14 @@
 }
 
 .durationBadge {
-  background-color: #eaf4ff;
-  color: #1456a0;
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-medium);
 }
 
 .scheduleGrid {
   margin-top: var(--space-5);
 
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(190px, 0.95fr);
   gap: var(--space-5);
 
   align-items: start;
@@ -137,24 +131,21 @@
 
   border-radius: 50%;
 
-  background-color: #eaf4ff;
-  color: #1456a0;
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-medium);
 
   font-weight: var(--font-weight-semibold);
 }
 
 .confirmPanel {
-  --color-brand: var(--booking-blue);
-  --color-brand-dark: var(--booking-blue-hover);
+  padding: var(--space-6);
 
-  padding: 28px;
-
-  background-color: var(--booking-navy);
-  color: #ffffff;
+  background-color: var(--color-brand);
+  color: var(--color-text-inverse);
 }
 
 .confirmHeading h2 {
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .confirmHeading p {
@@ -162,8 +153,8 @@
 }
 
 .confirmDuration {
-  background-color: #ffffff;
-  color: #1456a0;
+  background-color: var(--color-text-inverse);
+  color: var(--color-brand-medium);
 }
 
 .divider {
@@ -171,13 +162,13 @@
 
   margin: var(--space-4) 0;
 
-  background-color: rgba(255, 255, 255, 0.7);
+  background-color: rgba(255, 255, 255, 0.32);
 }
 
 @media (max-width: 1000px) {
   .bookingShell {
     grid-template-columns: 1fr;
-    max-width: 760px;
+    max-width: var(--container-width-narrow);
   }
 
   .schedulePanel {

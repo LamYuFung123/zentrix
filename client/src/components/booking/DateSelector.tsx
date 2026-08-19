@@ -8,6 +8,26 @@ interface DateSelectorProps {
 
 const weekdays = ["M", "T", "W", "T", "F", "S", "S"];
 
+const LAST_SLOT_MINUTES = 16 * 60 + 30;
+
+function firstBookableDate() {
+  const now = new Date();
+
+  const midnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  );
+
+  const minutes = now.getHours() * 60 + now.getMinutes();
+
+  if (minutes >= LAST_SLOT_MINUTES) {
+    midnight.setDate(midnight.getDate() + 1);
+  }
+
+  return midnight;
+}
+
 function sameDate(a: Date, b: Date) {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -26,6 +46,19 @@ function DateSelector({
 
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
+
+  const earliest = firstBookableDate();
+
+  const minTime = earliest.getTime();
+
+  const minMonth = new Date(
+    earliest.getFullYear(),
+    earliest.getMonth(),
+    1,
+  );
+
+  const atEarliestMonth =
+    visibleMonth.getTime() <= minMonth.getTime();
 
   const firstDay =
     (new Date(year, month, 1).getDay() + 6) % 7;
@@ -71,9 +104,9 @@ function DateSelector({
   );
 
   function previousMonth() {
-    setVisibleMonth(
-      new Date(year, month - 1, 1),
-    );
+    if (atEarliestMonth) return;
+
+    setVisibleMonth(new Date(year, month - 1, 1));
   }
 
   function nextMonth() {
@@ -84,74 +117,83 @@ function DateSelector({
 
   return (
     <div className={styles.calendar}>
-        <div className={styles.header}>
-            <strong>{monthName}</strong>
+      <div className={styles.header}>
+        <strong>{monthName}</strong>
 
-            <div className={styles.controls}>
-                <button
-                type="button"
-                onClick={previousMonth}
-                aria-label="Previous month"
-                >
-                    &lt;
-                </button>
+        <div className={styles.controls}>
+          <button
+            type="button"
+            onClick={previousMonth}
+            disabled={atEarliestMonth}
+            aria-label="Previous month"
+          >
+            &lt;
+          </button>
 
-                <button
-                type="button"
-                onClick={nextMonth}
-                aria-label="Next month"
-                >
-                    &gt;
-                </button>
-            </div>
+          <button
+            type="button"
+            onClick={nextMonth}
+            aria-label="Next month"
+          >
+            &gt;
+          </button>
         </div>
+      </div>
 
-            <div className={styles.weekdays}>
-            {weekdays.map((day, index) => (
-                <span key={`${day}-${index}`}>
-                {day}
-                </span>
-            ))}
-            </div>
+      <div className={styles.weekdays}>
+        {weekdays.map((day, index) => (
+          <span key={`${day}-${index}`}>
+            {day}
+          </span>
+        ))}
+      </div>
 
-            <div className={styles.days}>
-            {calendarCells.map((cell, index) => {
-                if (!cell.currentMonth) {
-                    return (
-                        <span
-                        key={index}
-                        className={styles.otherMonth}
-                        >
-                        {cell.day}
-                        </span>
-                    );
-                }
+      <div className={styles.days}>
+        {calendarCells.map((cell, index) => {
+          if (!cell.currentMonth) {
+            return (
+              <span
+                key={index}
+                className={styles.otherMonth}
+              >
+                {cell.day}
+              </span>
+            );
+          }
 
-                const date = new Date(
-                year,
-                month,
-                cell.day,
-                );
+          const date = new Date(
+            year,
+            month,
+            cell.day,
+          );
 
-                const selected = sameDate(date, value);
+          const selected = sameDate(date, value);
 
-                return (
-                    <button
-                        key={index}
-                        type="button"
-                        className={
-                        selected ? styles.selected : ""
-                        }
-                        onClick={() => onChange(date)}
-                        aria-pressed={selected}
-                    >
-                        {cell.day}
-                    </button>
-                );
-            })}
-        </div>
+          const disabled =
+            minTime !== null && date.getTime() < minTime;
+
+          return (
+            <button
+              key={index}
+              type="button"
+              className={[
+                selected ? styles.selected : "",
+                disabled ? styles.disabled : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => onChange(date)}
+              disabled={disabled}
+              aria-pressed={selected}
+            >
+              {cell.day}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
+export { firstBookableDate };
 export default DateSelector;

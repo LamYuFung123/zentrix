@@ -1,0 +1,151 @@
+.page {
+  min-height: calc(100dvh - 128px);
+
+  padding: var(--space-7) 0 var(--space-8);
+
+  background-color: var(--color-background);
+}
+
+.hero {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.hero h1 {
+  margin-bottom: var(--space-2);
+
+  color: var(--color-text);
+
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: var(--font-weight-semibold);
+
+  letter-spacing: -0.02em;
+}
+
+.hero p {
+  margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.card {
+  max-width: var(--container-width-narrow);
+  margin-inline: auto;
+
+  padding: var(--space-6);
+
+  background-color: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-md);
+}
+
+.state {
+  padding: var(--space-6) 0;
+  text-align: center;
+
+  color: var(--color-text-muted);
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  padding: var(--space-5);
+
+  background-color: var(--color-brand-light);
+  border-radius: var(--radius-md);
+}
+
+.summary h2 {
+  margin: 0 0 var(--space-1);
+
+  color: var(--color-brand);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.summary p {
+  margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.badge {
+  padding: 6px 13px;
+
+  border-radius: var(--radius-pill);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.badgeConfirmed {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.badgeCancelled {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+
+  margin-top: var(--space-5);
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.divider {
+  height: 1px;
+
+  margin: var(--space-5) 0;
+
+  background-color: var(--color-border);
+}
+
+.scheduleGrid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.rescheduleActions {
+  display: flex;
+  gap: var(--space-3);
+
+  margin-top: var(--space-5);
+}
+
+.errorText {
+  margin-top: var(--space-3);
+
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 650px) {
+  .card {
+    padding: var(--space-5);
+  }
+
+  .summary {
+    flex-direction: column;
+  }
+
+  .actions,
+  .rescheduleActions {
+    flex-direction: column;
+  }
+}
