@@ -35,6 +35,8 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(390px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
 
   overflow: hidden;
 
@@ -103,7 +105,6 @@
   margin-top: var(--space-5);
 
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(190px, 0.95fr);
   gap: var(--space-5);
 
   align-items: start;

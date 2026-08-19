@@ -4,6 +4,11 @@ import dotenv from "dotenv";
 dotenv.config({ path: "./server/.env" });
 
 const uri = process.env.MONGO_URI || "";
+
+if (!uri) {
+  throw new Error("MONGO_URI is not defined in server/.env")
+}
+
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -18,12 +23,12 @@ try {
   // Send a ping to confirm a successful connection
   await client.db("admin").command({ ping: 1 });
   console.log(
-   "Pinged your deployment. You successfully connected to MongoDB!"
+    "Pinged your deployment. You successfully connected to MongoDB!"
   );
-} catch(err) {
+} catch (err) {
   console.error(err);
 }
 
-let db = client.db("employees");
+let db = client.db("secure_finance");
 
 export default db;

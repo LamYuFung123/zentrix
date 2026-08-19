@@ -104,6 +104,17 @@
   box-shadow: var(--focus-ring);
 }
 
+.days button:disabled,
+.controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.days button:disabled:hover,
+.controls button:disabled:hover {
+  border-color: var(--color-border);
+}
+
 .days .selected {
   background-color: var(--color-brand);
   border-color: var(--color-brand);

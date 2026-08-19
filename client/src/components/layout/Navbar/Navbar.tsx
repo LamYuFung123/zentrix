@@ -91,7 +91,15 @@ function Navbar() {
           >
             Contact Us
           </a>
-
+          
+          <a
+            href="/faq"
+            className={styles.navLink}
+            onClick={closeMenu}
+          >
+            FAQ
+          </a>
+          
           <Link
             to="/book"
             className={styles.bookingLink}
