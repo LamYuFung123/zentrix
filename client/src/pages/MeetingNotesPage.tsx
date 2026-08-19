@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import PublicLayout from "../layouts/PublicLayout";
+import { getSession, logout } from "../lib/authApi";
 
 type Meeting = {
   _id: string;
@@ -18,15 +19,34 @@ type Meeting = {
 };
 
 function MeetingNotesPage() {
+  const navigate = useNavigate();
+
+  const [authStatus, setAuthStatus] = useState<"loading" | "ready">(
+    "loading",
+  );
+  const [email, setEmail] = useState<string | null>(null);
+
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    getSession()
+      .then(({ email }) => {
+        setEmail(email);
+        setAuthStatus("ready");
+      })
+      .catch(() => navigate("/admin/login", { replace: true }));
+  }, [navigate]);
+
+  useEffect(() => {
+    if (authStatus !== "ready") return;
+
     async function loadMeetings() {
       try {
         const response = await fetch(
-          "http://localhost:5050/api/meetings"
+          "http://localhost:5050/api/meetings",
+          { credentials: "include" },
         );
 
         if (!response.ok) {
@@ -46,7 +66,22 @@ function MeetingNotesPage() {
     }
 
     loadMeetings();
-  }, []);
+  }, [authStatus]);
+
+  async function handleLogout() {
+    await logout();
+    navigate("/admin/login", { replace: true });
+  }
+
+  if (authStatus === "loading") {
+    return (
+      <PublicLayout>
+        <section className="container-app py-5">
+          <p>Checking your session...</p>
+        </section>
+      </PublicLayout>
+    );
+  }
 
   if (loading) {
     return (
@@ -71,9 +106,25 @@ function MeetingNotesPage() {
   return (
     <PublicLayout>
       <section className="container-app py-5">
-        <h1 className="mb-4">
-          Meeting Transcripts & Summaries
-        </h1>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h1 className="mb-1">
+              Meeting Transcripts & Summaries
+            </h1>
+
+            <p className="text-muted mb-0">
+              Logged in as {email}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={handleLogout}
+          >
+            Log out
+          </button>
+        </div>
 
         {meetings.length === 0 && (
           <p>No meeting transcripts available yet.</p>

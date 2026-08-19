@@ -1,5 +1,7 @@
 import express from "express";
 
+import requireStaffAuth from "../middleware/requireStaffAuth.js";
+
 import {
   getMeetings,
   getMeetingById,
@@ -11,6 +13,8 @@ import {
 } from "../controllers/meetingController.js";
 
 const router = express.Router();
+
+router.use(requireStaffAuth);
 
 router.get("/", getMeetings);
 

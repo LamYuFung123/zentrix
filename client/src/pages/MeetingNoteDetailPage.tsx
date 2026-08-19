@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import PublicLayout from "../layouts/PublicLayout";
+import { getSession, logout } from "../lib/authApi";
 
 type TranscriptSegment = {
   speaker: string;
@@ -36,6 +37,13 @@ type EditedSummary = {
 
 function MeetingNoteDetailPage() {
   const { id } = useParams();
+
+  const navigate = useNavigate();
+
+  const [authStatus, setAuthStatus] = useState<"loading" | "ready">(
+    "loading",
+  );
+  const [email, setEmail] = useState<string | null>(null);
 
   const [meeting, setMeeting] =
     useState<Meeting | null>(null);
@@ -92,10 +100,22 @@ function MeetingNoteDetailPage() {
   });
 
   useEffect(() => {
+    getSession()
+      .then(({ email }) => {
+        setEmail(email);
+        setAuthStatus("ready");
+      })
+      .catch(() => navigate("/admin/login", { replace: true }));
+  }, [navigate]);
+
+  useEffect(() => {
+    if (authStatus !== "ready") return;
+
     async function loadMeeting() {
       try {
         const response = await fetch(
-          `http://localhost:5050/api/meetings/${id}`
+          `http://localhost:5050/api/meetings/${id}`,
+          { credentials: "include" }
         );
 
         if (!response.ok) {
@@ -125,7 +145,12 @@ function MeetingNoteDetailPage() {
     if (id) {
       loadMeeting();
     }
-  }, [id]);
+  }, [id, authStatus]);
+
+  async function handleLogout() {
+    await logout();
+    navigate("/admin/login", { replace: true });
+  }
 
   function startEditingTranscript() {
     if (!meeting) {
@@ -154,9 +179,9 @@ function MeetingNoteDetailPage() {
           (segment, segmentIndex) =>
             segmentIndex === index
               ? {
-                  ...segment,
-                  [field]: value,
-                }
+                ...segment,
+                [field]: value,
+              }
               : segment
         )
     );
@@ -179,6 +204,7 @@ function MeetingNoteDetailPage() {
         `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
         {
           method: "PUT",
+          credentials: "include",
 
           headers: {
             "Content-Type":
@@ -236,6 +262,7 @@ function MeetingNoteDetailPage() {
         `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
         {
           method: "DELETE",
+          credentials: "include",
         }
       );
 
@@ -338,6 +365,7 @@ function MeetingNoteDetailPage() {
         `http://localhost:5050/api/meetings/${meeting._id}/summary`,
         {
           method: "PUT",
+          credentials: "include",
 
           headers: {
             "Content-Type":
@@ -421,6 +449,7 @@ function MeetingNoteDetailPage() {
         `http://localhost:5050/api/meetings/${meeting._id}/summary`,
         {
           method: "DELETE",
+          credentials: "include",
         }
       );
 
@@ -457,6 +486,16 @@ function MeetingNoteDetailPage() {
     }
   }
 
+  if (authStatus === "loading") {
+    return (
+      <PublicLayout>
+        <section className="container-app py-5">
+          <p>Checking your session...</p>
+        </section>
+      </PublicLayout>
+    );
+  }
+
   if (loading) {
     return (
       <PublicLayout>
@@ -487,12 +526,28 @@ function MeetingNoteDetailPage() {
   return (
     <PublicLayout>
       <section className="container-app py-5">
-        <Link
-          to="/meeting-notes"
-          className="btn btn-outline-secondary mb-4"
-        >
-          ← Back to Meeting Notes
-        </Link>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <Link
+            to="/meeting-notes"
+            className="btn btn-outline-secondary"
+          >
+            ← Back to Meeting Notes
+          </Link>
+
+          <div className="d-flex align-items-center gap-3">
+            <span className="text-muted">
+              Logged in as {email}
+            </span>
+
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+          </div>
+        </div>
 
         <h1>{meeting.title}</h1>
 
@@ -509,7 +564,7 @@ function MeetingNoteDetailPage() {
 
           {!isEditingTranscript &&
             meeting.transcript.status !==
-              "deleted" && (
+            "deleted" && (
               <div className="d-flex gap-2">
                 <button
                   type="button"
@@ -677,7 +732,7 @@ function MeetingNoteDetailPage() {
 
           {!isEditingSummary &&
             meeting.summary.status !==
-              "deleted" && (
+            "deleted" && (
               <div className="d-flex gap-2">
                 <button
                   type="button"

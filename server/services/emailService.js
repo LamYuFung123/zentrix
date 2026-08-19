@@ -1,6 +1,9 @@
 import nodemailer from "nodemailer";
+import { buildBookingIcsEvent } from "../utils/icsBuilder.js";
+import { melbourneWallTimeToUtcDate } from "../utils/melbourneTime.js";
 
 const BUSINESS_NAME = "Secure Finance Group";
+const ICS_UID_DOMAIN = "securefinancegroup.com.au";
 
 const COLORS = {
     brand: "#0a2772",
@@ -87,7 +90,7 @@ function formatDateTime(booking) {
     return `${formattedDate} at ${booking.startTime} (${booking.timeZone})`;
 }
 
-async function sendMail({ to, subject, html, text }) {
+async function sendMail({ to, subject, html, text, icalEvent }) {
     const client = getTransporter();
 
     if (!client) return { sent: false };
@@ -99,6 +102,7 @@ async function sendMail({ to, subject, html, text }) {
             subject,
             html,
             text,
+            ...(icalEvent ? { icalEvent } : {}),
         });
 
         return { sent: true };
@@ -108,6 +112,43 @@ async function sendMail({ to, subject, html, text }) {
         return { sent: false, error };
     }
 }
+
+function buildBookingIcs(booking) {
+    const startUtc = melbourneWallTimeToUtcDate(
+        booking.bookingDate,
+        booking.startTime,
+    );
+    const endUtc = melbourneWallTimeToUtcDate(
+        booking.bookingDate,
+        booking.endTime,
+    );
+
+    return buildBookingIcsEvent({
+        uid: `${booking._id}@${ICS_UID_DOMAIN}`,
+        sequence: booking.icsSequence ?? 0,
+        startUtc,
+        endUtc,
+        summary: `${formatMeetingType(booking.meetingType)} with ${BUSINESS_NAME}`,
+        description:
+            `Appointment with ${BUSINESS_NAME}.\n` +
+            `${formatMeetingType(booking.meetingType)} — ${formatDateTime(booking)}.` +
+            (booking.note ? `\n\nNote: ${booking.note}` : ""),
+        location:
+            booking.meetingType === "zoom"
+                ? "Zoom (link sent separately)"
+                : "Phone call",
+        organizerEmail: booking.brokerId,
+        organizerName: BUSINESS_NAME,
+    });
+}
+
+function buildIcalEventOption(booking) {
+    return {
+        method: "PUBLISH",
+        content: buildBookingIcs(booking),
+    };
+}
+
 
 // ---- HTML template helpers -------------------------------------------
 //
@@ -241,6 +282,7 @@ export async function sendBookingConfirmationEmail(booking, manageToken) {
             ctaLabel: "Manage your booking",
             ctaUrl: manageUrl,
         }),
+        icalEvent: buildIcalEventOption(booking),
     });
 }
 
@@ -272,6 +314,7 @@ export async function sendBookingRescheduledEmail(
             ctaLabel: "Manage your booking",
             ctaUrl: manageUrl,
         }),
+        icalEvent: buildIcalEventOption(booking),
     });
 }
 
@@ -496,6 +539,33 @@ export async function sendContactAcknowledgementEmail(contactMessage) {
             `,
             ctaLabel: "Book a meeting instead",
             ctaUrl: getBookingUrl(),
+        }),
+    });
+}
+
+export async function sendBookingReminderEmail(booking, manageToken) {
+    const manageUrl = getManageUrl(manageToken);
+    const when = formatDateTime(booking);
+
+    const detailCard = renderDetailCard([
+        { label: "Date & time", value: when, strong: true },
+        { label: "Meeting", value: formatMeetingType(booking.meetingType) },
+    ]);
+
+    return sendMail({
+        to: booking.client.email,
+        subject: `Reminder: your appointment is coming up — ${when}`,
+        text:
+            `Hi ${booking.client.first_name},\n\n` +
+            `Just a reminder that your ${formatMeetingType(booking.meetingType)} is coming up: ${when}.\n\n` +
+            `Need to make changes? Reschedule or cancel here: ${manageUrl}\n\n` +
+            `— ${BUSINESS_NAME}`,
+        html: renderEmail({
+            heading: "Your appointment is coming up",
+            introText: `Hi ${booking.client.first_name}, just a reminder about your upcoming appointment.`,
+            bodyHtml: detailCard,
+            ctaLabel: "Manage your booking",
+            ctaUrl: manageUrl,
         }),
     });
 }

@@ -1,14 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
+
+import { getSession } from "../../../lib/authApi";
 
 import styles from "./Navbar.module.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
+
+  const [authStatus, setAuthStatus] = useState<
+    "loading" | "staff" | "guest"
+  >("loading");
 
   const closeMenu = () => {
     setMenuOpen(false);
   };
+
+  useEffect(() => {
+    getSession()
+      .then(() => setAuthStatus("staff"))
+      .catch(() => setAuthStatus("guest"));
+  }, []);
 
   return (
     <header className={styles.header}>
@@ -28,9 +41,8 @@ function Navbar() {
         </Link>
 
         <button
-          className={`${styles.menuButton} ${
-            menuOpen ? styles.menuButtonOpen : ""
-          }`}
+          className={`${styles.menuButton} ${menuOpen ? styles.menuButtonOpen : ""
+            }`}
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
@@ -44,9 +56,8 @@ function Navbar() {
         </button>
 
         <nav
-          className={`${styles.navigation} ${
-            menuOpen ? styles.navigationOpen : ""
-          }`}
+          className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""
+            }`}
           aria-label="Main navigation"
         >
           <NavLink
@@ -54,8 +65,7 @@ function Navbar() {
             end
             onClick={closeMenu}
             className={({ isActive }) =>
-              `${styles.navLink} ${
-                isActive ? styles.active : ""
+              `${styles.navLink} ${isActive ? styles.active : ""
               }`
             }
           >
@@ -86,24 +96,24 @@ function Navbar() {
             About
           </a>
           */}
-          <NavLink
-            to="/meeting-notes"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `${styles.navLink} ${
-                isActive ? styles.active : ""
-              }`
-            }
-          >
-            Meeting Notes
-          </NavLink>
+          {authStatus === "staff" && (
+            <NavLink
+              to="/meeting-notes"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `${styles.navLink} ${isActive ? styles.active : ""
+                }`
+              }
+            >
+              Meeting Notes
+            </NavLink>
+          )}
 
           <NavLink
             to="/contact-us"
             onClick={closeMenu}
             className={({ isActive }) =>
-              `${styles.navLink} ${
-                isActive ? styles.active : ""
+              `${styles.navLink} ${isActive ? styles.active : ""
               }`
             }
           >
@@ -114,21 +124,22 @@ function Navbar() {
             to="/faq"
             onClick={closeMenu}
             className={({ isActive }) =>
-              `${styles.navLink} ${
-                isActive ? styles.active : ""
+              `${styles.navLink} ${isActive ? styles.active : ""
               }`
             }
           >
             FAQ
           </NavLink>
 
-          <a
-            href="/admin/login"
-            className={styles.navLink}
-            onClick={closeMenu}
-          >
-            Staff Login
-          </a>
+          {authStatus !== "loading" && (
+            <a
+              href={authStatus === "staff" ? "/admin" : "/admin/login"}
+              className={styles.navLink}
+              onClick={closeMenu}
+            >
+              {authStatus === "staff" ? "Dashboard" : "Staff Login"}
+            </a>
+          )}
 
           <Link
             to="/book"
