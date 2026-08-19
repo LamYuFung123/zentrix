@@ -275,6 +275,40 @@ function ContactPage() {
         </div>
       </section>
 
+      <section className={styles.closing}>
+        <div className={`container-app ${styles.closingGrid}`}>
+          <div>
+            <h2>
+              Not sure what to ask
+              <br />
+              yet?
+            </h2>
+
+            <p>
+              That's completely fine. A first meeting can simply be about understanding your options and what the
+              next step should be.
+            </p>
+          </div>
+
+          <div className={styles.quote}>
+            <blockquote>
+              “You don't need to have the right questions. That's what the first conversation is for.”
+            </blockquote>
+
+            <p>- Shelly, Secure Finance Group</p>
+
+            <Button
+              variant="secondary"
+              onClick={() => {
+                window.location.href = "/book";
+              }}
+            >
+              Book a meeting
+            </Button>
+          </div>
+        </div>
+      </section>
+
     </PublicLayout>
   );
 }

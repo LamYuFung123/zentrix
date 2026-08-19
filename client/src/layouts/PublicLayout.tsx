@@ -12,6 +12,12 @@ function PublicLayout({ children }: PublicLayoutProps) {
       <Navbar />
 
       <main className={styles.main}>{children}</main>
+
+      <Footer
+        instagramUrl="https://www.instagram.com/"
+        linkedinUrl="https://www.linkedin.com/in/shelly-baniwal-249174158"
+        tiktokUrl="https://www.tiktok.com/"
+      />
     </div>
   );
 }
