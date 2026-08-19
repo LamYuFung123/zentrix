@@ -1,50 +1,82 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import BookingLayout from "../layouts/booking/BookingLayout";
+import PublicLayout from "../layouts/PublicLayout";
 
-import DateSelector from "../components/booking/DateSelector";
+import DateSelector, { firstBookableDate } from "../components/booking/DateSelector";
 import TimeSlotGrid from "../components/booking/TimeSlotGrid";
 import MeetingTypeSelector from "../components/booking/MeetingTypeSelector";
 import type { MeetingType } from "../components/booking/MeetingTypeSelector";
 import BookingDetailsForm from "../components/booking/BookingDetailsForm";
 
-import styles from "./BookingPage.module.css";
+import { fetchAvailability, isPastSlot } from "../lib/bookingApi";
 
-const availableTimes = [
-  "9:00 AM",
-  "10:00 AM",
-  "11:30 AM",
-  "1:00 PM",
-  "2:30 PM",
-  "4:00 PM",
-];
+import styles from "./BookingPage.module.css";
 
 function BookingPage() {
     const [meetingType, setMeetingType] =
-    useState<MeetingType>("zoom");
+        useState<MeetingType>("zoom");
 
-    const [selectedDate, setSelectedDate] =
-    useState<Date>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date>(firstBookableDate);
 
-    const [selectedTime, setSelectedTime] =
-    useState("10:00 AM");
+    const [availableTimes, setAvailableTimes] = useState<string[]>([]);
+
+    const [selectedTime, setSelectedTime] = useState("");
 
     const formattedDate = selectedDate.toLocaleDateString(
-    "en-AU",
-    {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-    },
+        "en-AU",
+        {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+        },
     );
 
+    function handleDateChange(date: Date) {
+        if (date.getTime() < firstBookableDate().getTime()) return;
+        setSelectedDate(date);
+    }
+
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadAvailability() {
+            const data = await fetchAvailability(
+                selectedDate,
+                controller.signal
+            );
+
+            const upcoming = data.slots.filter(
+                (time) => !isPastSlot(selectedDate, time),
+            );
+
+            setAvailableTimes(upcoming);
+
+            setSelectedTime((current) =>
+                data.slots.includes(current)
+                    ? current
+                    : upcoming[0] || "",
+            );
+        }
+
+        loadAvailability().catch((error) => {
+            if (error.name !== "AbortError") {
+                console.error(error);
+                setAvailableTimes([]);
+                setSelectedTime("");
+            }
+        });
+
+        return () => controller.abort();
+    }, [selectedDate]);
+
     return (
-        <BookingLayout>
+        <PublicLayout>
             <section className={styles.page}>
                 <div className="container-app">
                     <div className={styles.hero}>
                         <h1>Book an appointment</h1>
-                        <p>Discover the best way to get your financial needs met.</p>
+                        <p> Choose a convenient time for a 30 minute Zoom or phone call with Shelly.</p>
                     </div>
 
                     <div className={styles.bookingShell}>
@@ -57,15 +89,16 @@ function BookingPage() {
 
                             <div className={styles.scheduleGrid}>
                                 <DateSelector
-                                value={selectedDate}
-                                onChange={setSelectedDate}
+                                    value={selectedDate}
+                                    onChange={handleDateChange}
                                 />
-
+                            </div>
+                            <div className={styles.scheduleGrid}>
                                 <TimeSlotGrid
-                                date={selectedDate}
-                                times={availableTimes}
-                                value={selectedTime}
-                                onChange={setSelectedTime}
+                                    date={selectedDate}
+                                    times={availableTimes}
+                                    value={selectedTime}
+                                    onChange={setSelectedTime}
                                 />
                             </div>
 
@@ -103,7 +136,7 @@ function BookingPage() {
                     </div>
                 </div>
             </section>
-        </BookingLayout>
+        </PublicLayout>
   );
 }
 
