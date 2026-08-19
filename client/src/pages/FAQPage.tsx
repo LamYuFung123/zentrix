@@ -23,14 +23,30 @@ function FAQPage() {
   };
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredFAQs = faqData.filter((faq) => {
-    const search = searchTerm.toLowerCase();
+  const searchResults = searchTerm.trim()
+  ? faqData.filter((faq) => {
+      const search = searchTerm.toLowerCase();
 
-    return (
-      faq.question.toLowerCase().includes(search) ||
-      faq.answer.toLowerCase().includes(search)
-    );
-  });
+      return (
+        faq.question.toLowerCase().includes(search) ||
+        faq.answer.toLowerCase().includes(search)
+      );
+    })
+  : [];
+
+  const selectSearchResult = (id: number) => {
+    setOpenId(id);
+    setSearchTerm("");
+
+    setTimeout(() => {
+      document
+        .getElementById(`faq-${id}`)
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+    }, 100);
+  };
 
   return (
     <PublicLayout>
@@ -46,13 +62,34 @@ function FAQPage() {
               <div className={styles.searchWrapper}>
                 <input
                   type="text"
+                  maxLength={80}
                   placeholder="Search FAQs..."
                   value={searchTerm}
-                  onChange={(event) =>
-                    setSearchTerm(event.target.value)
-                  }
+                  onChange={(event) => setSearchTerm(event.target.value)}
                   className={styles.searchInput}
                 />
+
+                {searchTerm.trim() !== "" && (
+                  <div className={styles.searchResults}>
+                    {searchResults.length > 0 ? (
+                      searchResults.map((faq) => (
+                        <button
+                          key={faq.id}
+                          type="button"
+                          className={styles.searchResultItem}
+                          onClick={() => selectSearchResult(faq.id)}
+                        >
+                          <span>{faq.question}</span>
+                          <span>→</span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className={styles.noSearchResults}>
+                        No matching FAQs found.
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </Reveal>
@@ -62,7 +99,7 @@ function FAQPage() {
       <section className={styles.faqSection}>
         <div className="container-app">
           <div className={styles.faqList}>
-            {filteredFAQs.map((faq, index) => {
+            {faqData.map((faq, index) => {
               const isOpen = openId === faq.id;
 
               return (
@@ -71,6 +108,7 @@ function FAQPage() {
                   delay={index * 70}
                 >
                   <div
+                    id={`faq-${faq.id}`}
                     className={`${styles.faqItem} ${
                       isOpen ? styles.open : ""
                     }`}
