@@ -1,0 +1,34 @@
+{
+  "id": "test-note-001",
+  "title": "John Smith - Home Loan Consultation",
+  "transcript": [
+    {
+      "speaker": "Me",
+      "text": "What are you hoping to achieve with your home loan?"
+    },
+    {
+      "speaker": "Them",
+      "text": "We're looking to purchase our first home and our budget is around $750,000."
+    },
+    {
+      "speaker": "Me",
+      "text": "I'll need your recent payslips and bank statements before we compare lenders."
+    }
+  ],
+  "summary": {
+    "clientGoals": [
+      "Purchase first home"
+    ],
+    "financialObjectives": [
+      "Property budget around $750,000"
+    ],
+    "requiredDocuments": [
+      "Recent payslips",
+      "Bank statements"
+    ],
+    "nextSteps": [
+      "Client provides requested documents",
+      "Broker compares suitable lenders"
+    ]
+  }
+}

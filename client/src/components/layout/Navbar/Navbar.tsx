@@ -76,6 +76,18 @@ function Navbar() {
             About
           </a>
 
+          <NavLink
+            to="/meeting-notes"
+            onClick={closeMenu}
+            className={({ isActive }) =>
+              `${styles.navLink} ${
+                isActive ? styles.active : ""
+              }`
+            }
+          >
+            Meeting Notes
+          </NavLink>
+
           <Link
             to="/book"
             className={styles.bookingLink}
