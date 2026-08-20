@@ -1,4 +1,6 @@
-const AUTH_API_BASE_URL = "http://localhost:5050/api/auth";
+import { API_URL } from "./apiConfig";
+
+const AUTH_API_BASE_URL = `${API_URL}/api/auth`;
 
 async function parseJsonOrThrow(response: Response) {
     const data = await response.json();

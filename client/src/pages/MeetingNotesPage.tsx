@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import PublicLayout from "../layouts/PublicLayout";
 import { getSession, logout } from "../lib/authApi";
+import { API_URL } from "../lib/apiConfig";
 
 type Meeting = {
   _id: string;
@@ -45,7 +46,7 @@ function MeetingNotesPage() {
     async function loadMeetings() {
       try {
         const response = await fetch(
-          "http://localhost:5050/api/meetings",
+          `${API_URL}/api/meetings`,
           { credentials: "include" },
         );
 

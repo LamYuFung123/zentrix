@@ -1,4 +1,6 @@
-const CONTACT_API_URL = "http://localhost:5050/api/contact";
+import { API_URL } from "./apiConfig";
+
+const CONTACT_API_URL = `${API_URL}/api/contact`;
 
 export interface ContactSubmission {
   firstName: string;

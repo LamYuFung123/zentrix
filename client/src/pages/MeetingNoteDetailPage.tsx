@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import PublicLayout from "../layouts/PublicLayout";
 import { getSession, logout } from "../lib/authApi";
+import { API_URL } from "../lib/apiConfig";
 
 type TranscriptSegment = {
   speaker: string;
@@ -114,7 +115,7 @@ function MeetingNoteDetailPage() {
     async function loadMeeting() {
       try {
         const response = await fetch(
-          `http://localhost:5050/api/meetings/${id}`,
+          `${API_URL}/api/meetings/${id}`,
           { credentials: "include" }
         );
 
@@ -201,7 +202,7 @@ function MeetingNoteDetailPage() {
       setSavingTranscript(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
+        `${API_URL}/api/meetings/${meeting._id}/transcript`,
         {
           method: "PUT",
           credentials: "include",
@@ -259,7 +260,7 @@ function MeetingNoteDetailPage() {
       setDeletingTranscript(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/transcript`,
+        `${API_URL}/api/meetings/${meeting._id}/transcript`,
         {
           method: "DELETE",
           credentials: "include",
@@ -362,7 +363,7 @@ function MeetingNoteDetailPage() {
       setSavingSummary(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/summary`,
+        `${API_URL}/api/meetings/${meeting._id}/summary`,
         {
           method: "PUT",
           credentials: "include",
@@ -446,7 +447,7 @@ function MeetingNoteDetailPage() {
       setDeletingSummary(true);
 
       const response = await fetch(
-        `http://localhost:5050/api/meetings/${meeting._id}/summary`,
+        `${API_URL}/api/meetings/${meeting._id}/summary`,
         {
           method: "DELETE",
           credentials: "include",

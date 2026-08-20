@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: sfg
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Set this to the service's own public URL after the first deploy
+      # (e.g. https://sfg.onrender.com). Client and server are same-origin
+      # in this setup, so it's mainly used as the base for links in emails.
+      - key: APP_BASE_URL
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: AUTH_TOKEN_SECRET
+        sync: false
+      - key: MANAGE_TOKEN_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: PRIMARY_BROKER_EMAIL
+        sync: false
